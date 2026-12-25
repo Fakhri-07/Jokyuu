@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/pesanan">
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   // PGRST103: halaman melewati data terakhir.
   if (error && error.code !== "PGRST103") throw new Error(error.message);
-  const orders = (data ?? []) as OrderSummary[];
+  const orders = (data ?? []) as unknown as OrderSummary[];
   const link = (next: { status?: string; hal?: number }) => {
     const p = new URLSearchParams();
     const s = next.status ?? status;
@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/pesanan">
 
   return (
     <>
-      <h1 className="text-4xl font-medium">Pesanan</h1>
+      <h1 className="text-4xl font-medium">Riwayat pesanan</h1>
       <form className="mt-6 flex gap-2" role="search">
         {status && <input type="hidden" name="status" value={status} />}
         <input name="q" defaultValue={q} key={q} type="search" aria-label="Cari kode atau nama" placeholder="Cari kode atau nama" className="field max-w-sm" />

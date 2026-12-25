@@ -12,7 +12,7 @@ export function OrderUpdateForm({ order: o }: { order: Pick<OrderDetail, "id" | 
           <input type="hidden" name="id" value={o.id} />
           <Select label="Status pengerjaan" name="status" defaultValue={o.status} options={STATUSES} error={e.status} />
           <TextField label="Harga akhir (Rp)" name="final_price" inputMode="numeric" defaultValue={o.final_price ?? ""} error={e.final_price}
-            hint="Angka saja, misalnya 25000. Kosongkan kalau belum disepakati." />
+            hint="Isi sendiri setelah memeriksa pesanan. Angka saja, misalnya 25000. Kosongkan kalau belum ditentukan." />
           <TextArea label="Catatan admin" name="admin_notes" defaultValue={o.admin_notes} error={e.admin_notes} hint="Tidak terlihat oleh pelanggan." />
         </>
       )}

@@ -15,6 +15,12 @@ const SUPABASE = `
     as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
   grant usage on schema auth, public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
+  create schema storage;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+  alter table storage.objects enable row level security;
+  grant usage on schema storage to anon, authenticated;
+  grant all on storage.objects to anon, authenticated;
 `;
 
 async function as(role: "anon" | "authenticated" | "postgres", uid = "") {
@@ -27,7 +33,7 @@ const ids: Record<string, string> = {};
 type Input = { name?: string; wa?: string; items?: unknown; desc?: string; deadline?: string; pku?: boolean };
 async function order(input: Input = {}) {
   const items = input.items ?? [{ service_id: ids["pengetikan-word"], quantity: 12 }];
-  const [row] = await rows<{ r: { code: string; estimate_min: number; estimate_max: number | null } }>(
+  const [row] = await rows<{ r: { id: string; code: string } }>(
     `select public.create_order($1, $2, $3::jsonb, $4, coalesce($5::date, (now() at time zone 'Asia/Jakarta')::date + 3), '', $6) r`,
     [input.name ?? "Budi", input.wa ?? "0812-3456-7890", JSON.stringify(items),
      input.desc ?? "Ketik ulang catatan kuliah", input.deadline ?? null, input.pku ?? false],
@@ -51,40 +57,33 @@ afterEach(async () => {
 });
 
 describe("create_order", () => {
-  it("menghitung harga dari database dan menyimpan pesanan", async () => {
+  it("menyimpan pesanan tanpa menghitung harga", async () => {
     await as("anon");
     const r = await order({ items: [
       { service_id: ids["pengetikan-word"], quantity: 12, price_min: 1 },
       { service_id: ids["pembuatan-cover"], quantity: 99 },
     ] });
-    expect(r).toMatchObject({ estimate_min: 17000, estimate_max: 17000 });
     expect(r.code).toMatch(/^JKY-\d{6}-[0-9A-F]{5}$/);
     await as("postgres");
-    const [o] = await rows("select status, c.whatsapp from orders o join customers c on c.id = customer_id");
-    expect(o).toEqual({ status: "baru", whatsapp: "6281234567890" });
-    expect(await rows("select status from order_status_history")).toEqual([{ status: "baru" }]);
+    const [o] = await rows("select o.id, status, final_price, estimate_min, c.whatsapp from orders o join customers c on c.id = customer_id");
+    expect(o).toEqual({ id: r.id, status: "menunggu", final_price: null, estimate_min: 0, whatsapp: "6281234567890" });
+    expect(await rows("select service_name, price_min, quantity from order_items order by price_min")).toEqual([
+      { service_name: "Pengetikan Word", price_min: 1000, quantity: 12 }, { service_name: "Pembuatan cover", price_min: 5000, quantity: null },
+    ]);
+    expect(await rows("select status from order_status_history")).toEqual([{ status: "menunggu" }]);
   });
 
-  it("memberi rentang untuk poster dan estimasi terbuka untuk 'mulai dari'", async () => {
+  it("jumlah halaman boleh dikosongkan", async () => {
     await as("anon");
-    expect(await order({ items: [{ service_id: ids["poster-sederhana"] }] }))
-      .toMatchObject({ estimate_min: 15000, estimate_max: 25000 });
-    expect(await order({ items: [{ service_id: ids["rangkuman-materi"] }, { service_id: ids["editing-dokumen"] }] }))
-      .toMatchObject({ estimate_min: 25000, estimate_max: null });
-  });
-
-  it("makalah Rp1.000/halaman, cover sendiri gratis, dibuatkan Rp5.000", async () => {
-    await as("anon");
-    const paper = { service_id: ids["penyusunan-makalah"], quantity: 10 };
-    expect(await order({ items: [paper] })).toMatchObject({ estimate_min: 10000, estimate_max: 10000 });
-    expect(await order({ items: [paper, { service_id: ids["cover-dari-pelanggan"] }] })).toMatchObject({ estimate_min: 10000, estimate_max: 10000 });
-    expect(await order({ items: [paper, { service_id: ids["pembuatan-cover"] }] })).toMatchObject({ estimate_min: 15000, estimate_max: 15000 });
+    await order({ items: [{ service_id: ids["penyusunan-makalah"], quantity: null }] });
+    await as("postgres");
+    expect(await rows("select quantity from order_items")).toEqual([{ quantity: null }]);
   });
 
   it("tulis tangan wajib konfirmasi Pekanbaru", async () => {
     await as("anon");
     const items = [{ service_id: ids["tulis-double-folio"], quantity: 10 }];
-    expect(await order({ items, pku: true })).toMatchObject({ estimate_min: 40000 });
+    expect(await order({ items, pku: true })).toHaveProperty("code");
     await expect(order({ items })).rejects.toThrow(/ORDER:Tulis tangan/);
   });
 
@@ -164,15 +163,73 @@ describe("hak akses", () => {
     await as("anon");
     await order();
     await as("authenticated", ADMIN);
-    await db.exec(`update orders set status = 'dikerjakan', final_price = 12000;
+    await db.exec(`update orders set status = 'diproses', final_price = 12000;
       insert into payments (order_id, amount, method, paid_at) select id, 12000, 'tunai', (now() at time zone 'Asia/Jakarta')::date from orders;
       update services set price_min = 1500 where slug = 'pengetikan-word'`);
     expect(await rows("select status, changed_by from order_status_history order by id")).toEqual([
-      { status: "baru", changed_by: null }, { status: "dikerjakan", changed_by: ADMIN },
+      { status: "menunggu", changed_by: null }, { status: "diproses", changed_by: ADMIN },
     ]);
     const [{ s }] = await rows<{ s: unknown }>("select order_stats() s");
-    expect(s).toMatchObject({ total: 1, by_status: { dikerjakan: 1 }, paid_this_month: 12000 });
+    expect(s).toMatchObject({ total: 1, by_status: { diproses: 1 }, paid_this_month: 12000 });
     // Pesanan lama tetap memakai harga lama.
     expect(await rows("select price_min from order_items")).toEqual([{ price_min: 1000 }]);
   });
+
+  it("pendapatan hanya dari pesanan selesai yang sudah berharga", async () => {
+    await as("anon");
+    const made: string[] = [];
+    for (let i = 0; i < 5; i++) made.push((await order()).id);
+    await as("authenticated", ADMIN);
+    const set = (i: number, status: string, price: number | null) => rows("update orders set status = $2, final_price = $3 where id = $1", [made[i], status, price]);
+    await set(0, "selesai", 20000);
+    await set(1, "selesai", 15000);
+    await set(2, "selesai", null);
+    await set(3, "diproses", 50000);
+    await set(4, "dibatalkan", 70000);
+    const [{ s }] = await rows<{ s: unknown }>("select order_stats() s");
+    expect(s).toMatchObject({ total: 5, revenue: 35000, by_status: { selesai: 3, diproses: 1, dibatalkan: 1 } });
+    await expect(set(0, "revisi", 1)).rejects.toThrow(/orders_status_check/);
+  });
+
+  it("file hanya bisa diunggah ke pesanan sendiri yang baru, dan hanya admin yang membacanya", async () => {
+    await as("anon");
+    const { id } = await order();
+    const upload = (name: string) => rows("insert into storage.objects (bucket_id, name) values ('order-files', $1)", [name]);
+    for (let i = 0; i < 5; i++) await upload(`${id}/${i}-tugas.pdf`);
+    expect(await rows("select name from storage.objects")).toEqual([]);
+    await as("authenticated", OTHER);
+    expect(await rows("select name from storage.objects")).toEqual([]);
+    await as("authenticated", ADMIN);
+    expect(await rows("select name from storage.objects")).toHaveLength(5);
+    await as("anon");
+    await db.exec("savepoint a");
+    for (const name of [`${id}/6-lebih.pdf`, `${OTHER}/1-x.pdf`, "x.pdf", `${id}/../x.pdf`]) {
+      await expect(upload(name)).rejects.toThrow(/row-level security/);
+      await db.exec("rollback to a");
+    }
+    await as("postgres");
+    await db.exec("delete from storage.objects; update orders set created_at = now() - interval '31 minutes'");
+    await as("anon");
+    await expect(upload(`${id}/1-telat.pdf`)).rejects.toThrow(/row-level security/);
+  });
+});
+
+it("migrasi mengubah status lama tanpa menghapus pesanan", async () => {
+  const old = new PGlite();
+  await old.exec(SUPABASE);
+  const files = readdirSync("supabase/migrations").sort();
+  const run = (f: string) => old.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+  for (const f of files.slice(0, 3)) await run(f);
+  await old.exec(`insert into customers (name, whatsapp) values ('Budi', '6281234567890');
+    insert into orders (code, customer_id, customer_name, description, deadline, status, estimate_min, final_price)
+    select s, c.id, 'Budi', 'Pesanan lama', '2027-01-01', s, 7000, 9000 from customers c,
+      unnest(array['baru', 'dikonfirmasi', 'dikerjakan', 'revisi', 'selesai', 'dibatalkan']) s`);
+  await run(files[3]);
+  const { rows: after } = await old.query("select code, status, estimate_min, final_price from orders order by code");
+  const keep = { estimate_min: 7000, final_price: 9000 };
+  expect(after).toEqual([
+    { code: "baru", status: "menunggu", ...keep }, { code: "dibatalkan", status: "dibatalkan", ...keep }, { code: "dikerjakan", status: "diproses", ...keep },
+    { code: "dikonfirmasi", status: "menunggu", ...keep }, { code: "revisi", status: "diproses", ...keep }, { code: "selesai", status: "selesai", ...keep },
+  ]);
+  expect((await old.query("select count(*)::int n from order_status_history")).rows).toEqual([{ n: 6 }]);
 });

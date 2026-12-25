@@ -3,12 +3,12 @@
 import { z } from "zod";
 import { invalid, type ActionState } from "@/lib/action-state";
 import { getSettings } from "@/lib/data";
-import { estimateLabel, formatDate, normalizePhone, waLink } from "@/lib/format";
+import { formatDate, normalizePhone, waLink } from "@/lib/format";
 import { publicClient } from "@/lib/supabase/public";
 
 export type OrderState =
   | ActionState
-  | { ok: true; message: string; code: string; estimate: string; whatsappUrl: string };
+  | { ok: true; message: string; id: string; code: string; whatsappUrl: string; failedFiles?: string[] };
 
 const schema = z.object({
   name: z.string().trim().min(2, "Isi nama kamu.").max(80, "Nama maksimal 80 karakter."),
@@ -22,7 +22,7 @@ const schema = z.object({
       service_id: z.string(),
       name: z.string(),
       quantity: z.number({ error: "Isi jumlah halaman atau slide." }).int("Jumlah harus bilangan bulat.")
-        .min(1, "Jumlah minimal 1.").max(1000, "Jumlah maksimal 1000."),
+        .min(1, "Jumlah minimal 1.").max(1000, "Jumlah maksimal 1000.").nullable(),
     }), { error: "Pilih minimal satu layanan." })
     .min(1, "Pilih minimal satu layanan."),
   description: z.string().trim().min(10, "Ceritakan tugasnya, minimal 10 karakter.").max(2000, "Maksimal 2000 karakter."),
@@ -74,20 +74,18 @@ export async function submitOrder(_prev: OrderState, form: FormData): Promise<Or
     return { ok: false, message: "Pesanan belum tersimpan karena gangguan sistem. Coba lagi atau hubungi kami lewat WhatsApp." };
   }
 
-  const estimate = estimateLabel({ min: data.estimate_min, max: data.estimate_max });
   const settings = await getSettings();
   return {
     ok: true,
-    message: "Pesanan tersimpan.",
+    message: "Pesanan berhasil dikirim.",
+    id: data.id,
     code: data.code,
-    estimate,
     whatsappUrl: waLink(settings.whatsapp, [
       `Halo ${settings.business_name}, saya ${o.name}.`,
-      `Saya sudah pesan lewat website dengan kode *${data.code}*.`,
+      `Saya sudah pesan lewat website dengan nomor pesanan *${data.code}*.`,
       "",
       `Layanan: ${o.items.map((i) => i.name).join(", ")}`,
       `Deadline: ${formatDate(o.deadline)}`,
-      `Estimasi: ${estimate}`,
     ].join("\n")),
   };
 }

@@ -2,8 +2,8 @@ import { ClipboardPen, Laptop, MessageCircleHeart, PartyPopper } from "lucide-re
 import { Reveal } from "@/components/reveal";
 
 const STEPS = [
-  [ClipboardPen, "Isi form pesanan", "Pilih layanan, jumlah, dan deadline. Estimasi biayanya langsung terlihat."],
-  [MessageCircleHeart, "Konfirmasi di WhatsApp", "Kirim kode pesananmu. File, detail, dan harga akhir disepakati di sini."],
+  [ClipboardPen, "Isi form pesanan", "Pilih layanan, ceritakan tugasnya, dan lampirkan bahannya."],
+  [MessageCircleHeart, "Tunggu konfirmasi", "Admin memeriksa pesananmu dan mengabari harga akhirnya lewat WhatsApp."],
   [Laptop, "Kami kerjakan", "Tugas dikerjakan sesuai kesepakatan. Ada pertanyaan? Chat saja."],
   [PartyPopper, "Terima hasilnya", "Kalau ada kesalahan pengerjaan dari kami, revisinya gratis."],
 ] as const;

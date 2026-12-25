@@ -8,14 +8,14 @@ import { todayJakarta, waLink } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Pesan",
-  description: "Isi form pesanan, lihat estimasi biaya, lalu konfirmasi lewat WhatsApp.",
+  description: "Pilih layanan, ceritakan tugasmu, dan kirim pesanan. Admin mengabari harga akhirnya lewat WhatsApp.",
   alternates: { canonical: "/pesan" },
 };
 
 export default function Page({ searchParams }: PageProps<"/pesan">) {
   return (
     <>
-      <PageIntro title="Pesan">Pilih layanan, lihat estimasinya, lalu kirim. Tanpa akun dan tanpa bayar di website.</PageIntro>
+      <PageIntro title="Pesan">Pilih layanan dan ceritakan tugasmu. Admin akan mengabari harga akhirnya lewat WhatsApp.</PageIntro>
       <div className="wrap">
         <Suspense fallback={<FormSkeleton />}>
           <Form searchParams={searchParams} />

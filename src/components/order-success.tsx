@@ -11,7 +11,7 @@ const BURST = [
   [55, -165, Heart, "text-pink"], [125, -125, Star, "text-star"], [160, -55, Heart, "text-lilac"],
 ] as const;
 
-export function OrderSuccess({ code, estimate, whatsappUrl }: { code: string; estimate: string; whatsappUrl: string }) {
+export function OrderSuccess({ code, whatsappUrl, failedFiles = [] }: { code: string; whatsappUrl: string; failedFiles?: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
@@ -29,15 +29,19 @@ export function OrderSuccess({ code, estimate, whatsappUrl }: { code: string; es
         ))}
         <Mascot expression="happy" message size="sm" />
       </div>
-      <h2 className="mt-4 text-3xl">Pesananmu sudah masuk!</h2>
-      <p className="mx-auto mt-2 max-w-[46ch] text-muted">Tinggal satu langkah: kirim kode ini ke WhatsApp kami supaya pesananmu dikonfirmasi.</p>
-      <dl className="my-7 grid gap-5 rounded-3xl bg-lav p-5 sm:grid-cols-2">
-        <div><dt className="text-sm text-muted">Kode pesanan</dt><dd className="font-display text-2xl font-extrabold">{code}</dd></div>
-        <div><dt className="text-sm text-muted">Estimasi biaya</dt><dd className="font-display text-2xl font-extrabold">{estimate}</dd></div>
+      <h2 className="mt-4 text-3xl">Pesanan kamu berhasil dikirim!</h2>
+      <p className="mx-auto mt-2 max-w-[46ch] text-muted">Silakan tunggu konfirmasi dari admin Jokyuu.Tugas melalui WhatsApp untuk informasi harga akhir dan pengerjaan.</p>
+      <dl className="my-7 rounded-3xl bg-lav p-5">
+        <dt className="text-sm text-muted">Nomor pesanan</dt><dd className="font-display text-2xl font-extrabold">{code}</dd>
       </dl>
+      {failedFiles.length > 0 && (
+        <p role="alert" className="mb-7 rounded-2xl bg-blush px-4 py-3 font-medium text-rose">
+          File ini belum terunggah: {failedFiles.join(", ")}. Pesananmu tetap tersimpan, jadi kirim filenya lewat WhatsApp saja, ya.
+        </p>
+      )}
       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
         className="inline-flex min-h-13 items-center gap-2 rounded-full bg-grape px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-ink">
-        <WhatsAppIcon /> Konfirmasi lewat WhatsApp
+        <WhatsAppIcon /> Chat admin di WhatsApp
       </a>
     </div>
   );

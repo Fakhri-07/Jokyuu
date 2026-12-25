@@ -96,7 +96,7 @@ export function Cta({ settings }: { settings: Settings }) {
         <Heart className="absolute bottom-10 left-[52%] hidden w-6 -rotate-12 text-pink lg:block" />
         <div className="relative">
           <h2 className="title">Tugas beres, pikiran lega</h2>
-          <p className="mt-3 max-w-[42ch] text-lg">Lihat estimasi biayanya dulu, atau konsultasi sebelum pesan.</p>
+          <p className="mt-3 max-w-[42ch] text-lg">Kirim pesananmu sekarang, atau konsultasi dulu lewat WhatsApp.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <PillLink href="/pesan">Pesan Sekarang</PillLink>
             <a href={waLink(settings.whatsapp)} target="_blank" rel="noopener noreferrer" className={outlineButton}><WhatsAppIcon /> Konsultasi</a>

@@ -16,10 +16,8 @@ export const PRICE_TYPES = {
 export type PriceType = keyof typeof PRICE_TYPES;
 
 export const STATUSES = {
-  baru: "Baru",
-  dikonfirmasi: "Dikonfirmasi",
-  dikerjakan: "Dikerjakan",
-  revisi: "Revisi",
+  menunggu: "Menunggu",
+  diproses: "Diproses",
   selesai: "Selesai",
   dibatalkan: "Dibatalkan",
 } as const;
@@ -68,7 +66,7 @@ export type Testimonial = {
   is_published: boolean;
 };
 
-export type OrderItem = Priced & { id: string; service_name: string; unit: string; quantity: number };
+export type OrderItem = Priced & { id: string; service_name: string; unit: string; quantity: number | null };
 
 export type Payment = {
   id: string;
@@ -84,18 +82,18 @@ export type OrderSummary = {
   customer_name: string;
   deadline: string;
   status: Status;
-  estimate_min: number;
-  estimate_max: number | null;
+  /** Diisi admin. null: belum ditentukan. */
   final_price: number | null;
   created_at: string;
+  customers: { whatsapp: string };
+  order_items: { service_name: string }[];
 };
 
-export type OrderDetail = OrderSummary & {
+export type OrderDetail = Omit<OrderSummary, "order_items"> & {
   description: string;
   notes: string;
   admin_notes: string;
   pekanbaru_confirmed: boolean;
-  customers: { whatsapp: string };
   order_items: OrderItem[];
   payments: Payment[];
   order_status_history: { id: number; status: Status; created_at: string }[];

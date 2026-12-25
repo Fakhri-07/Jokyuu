@@ -6,6 +6,7 @@ import { z } from "zod";
 import { invalid, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
 import { normalizePhone } from "@/lib/format";
+import { ORDER_FILES } from "@/lib/order-files";
 import { sessionClient } from "@/lib/supabase/server";
 import { CATEGORIES, PAYMENT_METHODS, PRICE_TYPES, STATUSES } from "@/lib/types";
 
@@ -78,7 +79,17 @@ export async function updateOrder(_prev: ActionState, form: FormData): Promise<A
 
 export async function deleteOrder(_prev: ActionState, form: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
-  const { error } = await supabase.from("orders").delete().eq("id", String(form.get("id"))).select("id").single();
+  const orderId = String(form.get("id"));
+  if (!z.uuid().safeParse(orderId).success) return { ok: false, message: "Data tidak dikenali." };
+  // File dihapus lebih dulu supaya tidak ada data pelanggan yang tertinggal tanpa pesanan.
+  const bucket = supabase.storage.from(ORDER_FILES);
+  const { data: files, error: listError } = await bucket.list(orderId);
+  if (listError) return failed("Penghapusan", listError);
+  if (files.length > 0) {
+    const { error: fileError } = await bucket.remove(files.map((f) => `${orderId}/${f.name}`));
+    if (fileError) return failed("Penghapusan", fileError);
+  }
+  const { error } = await supabase.from("orders").delete().eq("id", orderId).select("id").single();
   if (error) return failed("Penghapusan", error);
   redirect("/admin/pesanan");
 }

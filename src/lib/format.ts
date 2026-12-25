@@ -18,26 +18,10 @@ export function startingPrice(items: (Priced & { per_unit: boolean; unit: string
   return lowest.per_unit ? `${label}/${lowest.unit}` : label;
 }
 
-export type Estimate = { min: number; max: number | null };
+/** Tarif satuan, misalnya "Rp1.000/halaman". Hanya informasi, tidak pernah dikalikan jumlah. */
+export const rateLabel = (s: Priced & { unit: string }) => (s.unit ? `${priceLabel(s)}/${s.unit}` : priceLabel(s));
 
-/** Pratinjau di browser. Angka yang disimpan selalu dihitung ulang oleh create_order di database. */
-export function estimate(items: (Priced & { per_unit: boolean; quantity: number })[]): Estimate {
-  let min = 0;
-  let max: number | null = 0;
-  for (const i of items) {
-    const qty = i.per_unit ? i.quantity : 1;
-    min += (i.price_min ?? 0) * qty;
-    if (i.price_type === "starting" || i.price_type === "custom") max = null;
-    else if (max !== null) max += (i.price_max ?? i.price_min ?? 0) * qty;
-  }
-  return { min, max };
-}
-
-export function estimateLabel({ min, max }: Estimate) {
-  if (max === null) return min === 0 ? "Menyesuaikan" : `Mulai ${rupiah(min)}`;
-  if (max === min) return min === 0 ? "Gratis" : rupiah(min);
-  return `${rupiah(min)}–${rupiah(max)}`;
-}
+export const finalPriceLabel = (price: number | null) => (price === null ? "Belum ditentukan" : rupiah(price));
 
 /** "0822…", "+62 822…", "822…" → "62822…"; null bila tidak valid. */
 export function normalizePhone(input: string) {
