@@ -85,8 +85,8 @@ describe("create_order", () => {
       { institution: "SMA Negeri 1 Pekanbaru", final_price: null }, { institution: "", final_price: null },
     ]);
     expect(await rows("select service_name, price_type, price_min, details from order_items order by service_name")).toMatchObject([
-      { service_name: "Bantuan Tugas Sekolah", price_type: "custom", price_min: null, details: sekolah },
-      { service_name: "Pembuatan CV", price_type: "custom", price_min: null, details: { tujuan: "Magang" } },
+      { service_name: "Bantuan Tugas Sekolah", price_type: "starting", price_min: 5000, details: sekolah },
+      { service_name: "Pembuatan CV", price_type: "starting", price_min: 5000, details: { tujuan: "Magang" } },
       { service_name: "Pengetikan Word", details: {} },
     ]);
   });
