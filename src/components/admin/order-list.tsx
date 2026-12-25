@@ -3,7 +3,7 @@ import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { displayPhone, finalPriceLabel, formatDate, waLink } from "@/lib/format";
 import { STATUSES, type OrderSummary, type Status } from "@/lib/types";
 
-export const ORDER_COLUMNS = "id, code, customer_name, deadline, status, final_price, created_at, customers(whatsapp), order_items(service_name)";
+export const ORDER_COLUMNS = "id, code, customer_name, institution, deadline, status, final_price, created_at, customers(whatsapp), order_items(service_name)";
 
 const TONES: Record<Status, string> = {
   menunggu: "bg-[#ffe3b8] text-ink",
@@ -42,14 +42,15 @@ export function OrderList({ orders }: { orders: OrderSummary[] }) {
       <div className="surface hidden overflow-x-auto min-[1420px]:block">
         <table className="w-full text-left">
           <thead className="text-sm text-muted">
-            <tr>{["No. pesanan", "Tanggal", "Pelanggan", "WhatsApp", "Layanan", "Deadline", "Harga akhir", "Status", "Aksi"].map((h) => <th key={h} className="whitespace-nowrap px-2.5 py-3 font-medium first:pl-5">{h}</th>)}</tr>
+            <tr>{["No. pesanan", "Tanggal", "Pelanggan", "Universitas / Sekolah", "WhatsApp", "Layanan", "Deadline", "Harga akhir", "Status", "Aksi"].map((h) => <th key={h} className="whitespace-nowrap px-2.5 py-3 font-medium first:pl-5 nth-4:hidden min-[1760px]:nth-4:table-cell">{h}</th>)}</tr>
           </thead>
           <tbody>
             {orders.map((o) => (
               <tr key={o.id} className="border-t border-line/60 transition-colors hover:bg-paper [&>td]:px-2.5 [&>td]:py-3">
                 <td className="whitespace-nowrap !pl-5 text-sm font-semibold">{o.code}</td>
                 <td className="whitespace-nowrap text-sm">{formatDate(o.created_at)}</td>
-                <td className="font-semibold">{o.customer_name}</td>
+                <td className="font-semibold">{o.customer_name}{o.institution && <span className="block text-sm font-normal text-muted min-[1760px]:hidden">{o.institution}</span>}</td>
+                <td className="hidden text-sm min-[1760px]:table-cell">{o.institution || "Tidak diisi"}</td>
                 <td className="whitespace-nowrap text-sm tabular-nums">{displayPhone(o.customers.whatsapp)}</td>
                 <td className="text-sm">{services(o)}</td>
                 <td className="whitespace-nowrap text-sm">{formatDate(o.deadline)}</td>
@@ -68,6 +69,7 @@ export function OrderList({ orders }: { orders: OrderSummary[] }) {
               <p><span className="block text-lg font-semibold">{o.customer_name}</span><span className="text-sm text-muted">{o.code}</span></p>
               <StatusBadge status={o.status} />
             </div>
+            {o.institution && <p className="mt-2 text-muted">{o.institution}</p>}
             <p className="mt-2">{services(o)}</p>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div><dt className="text-muted">Dipesan</dt><dd>{formatDate(o.created_at)}</dd></div>

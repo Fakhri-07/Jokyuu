@@ -5,7 +5,7 @@ import { getServices, getSettings } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Daftar Harga",
-  description: "Daftar harga tulis tangan, makalah, pengetikan, PowerPoint, rangkuman, dan desain di Jokyuu.Tugas.",
+  description: "Daftar harga tulis tangan, makalah, pengetikan, PowerPoint, rangkuman, desain, CV, dan bantuan tugas sekolah di Jokyuu.Tugas.",
   alternates: { canonical: "/harga" },
 };
 

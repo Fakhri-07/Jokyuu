@@ -10,11 +10,13 @@ import { DeleteButton } from "@/components/form";
 import { outlineButton } from "@/components/pill";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { requireAdmin } from "@/lib/auth";
+import { DETAIL_FIELDS } from "@/lib/content";
 import { ORDER_FILES } from "@/lib/order-files";
-import { displayPhone, finalPriceLabel, formatDate, formatDateTime, rateLabel, rupiah, todayJakarta } from "@/lib/format";
+import { displayPhone, finalPriceLabel, formatDate, formatDateTime, rateNote, rupiah, todayJakarta } from "@/lib/format";
 import { PAYMENT_METHODS, STATUSES, type OrderDetail } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Detail pesanan" };
+const fields = Object.values(DETAIL_FIELDS).flat();
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return <section className="surface p-6"><h2 className="mb-4 text-xl font-medium">{title}</h2>{children}</section>;
@@ -53,6 +55,7 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
         <div className="space-y-4">
           <Panel title="Pelanggan">
             <p className="text-lg font-semibold">{o.customer_name}</p>
+            <p>{o.institution || <span className="text-muted">Universitas / sekolah tidak diisi</span>}</p>
             <p className="text-muted">{displayPhone(o.customers.whatsapp)}</p>
             <a href={customerChat(o)}
               target="_blank" rel="noopener noreferrer" className={`mt-4 ${outlineButton}`}><WhatsAppIcon /> Chat pelanggan</a>
@@ -61,7 +64,10 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
             <ul>
               {o.order_items.map((i) => (
                 <li key={i.id} className="flex justify-between gap-4 border-t border-line/60 py-2.5 first:border-0 first:pt-0">
-                  <span>{i.service_name}<span className="block text-sm text-muted">Tarif {rateLabel(i)}</span></span>
+                  <span>
+                    {i.service_name}<span className="block text-sm text-muted">{rateNote(i)}</span>
+                    {fields.filter((f) => i.details[f.key]).map((f) => <span key={f.key} className="block">{f.label}: <span className="font-semibold">{i.details[f.key]}</span></span>)}
+                  </span>
                   {i.unit && <span className="text-right text-muted">{i.quantity === null ? `Jumlah ${i.unit} belum diketahui` : `${i.quantity} ${i.unit}`}</span>}
                 </li>
               ))}
@@ -72,7 +78,7 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
             <dl className="mt-6 space-y-4">
               <div><dt className="text-sm text-muted">Tanggal pesanan</dt><dd className="font-semibold">{formatDateTime(o.created_at)}</dd></div>
               <div><dt className="text-sm text-muted">Deadline</dt><dd className="font-semibold">{formatDate(o.deadline)}</dd></div>
-              <div><dt className="text-sm text-muted">Deskripsi</dt><dd className="whitespace-pre-wrap">{o.description}</dd></div>
+              <div><dt className="text-sm text-muted">Detail pekerjaan</dt><dd className="whitespace-pre-wrap">{o.description}</dd></div>
               {o.notes && <div><dt className="text-sm text-muted">Catatan pelanggan</dt><dd className="whitespace-pre-wrap">{o.notes}</dd></div>}
               {o.pekanbaru_confirmed && <div><dt className="text-sm text-muted">Lokasi</dt><dd>Pelanggan mengonfirmasi berada di Pekanbaru</dd></div>}
             </dl>

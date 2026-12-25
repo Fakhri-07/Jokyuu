@@ -7,6 +7,25 @@ export const WA_MESSAGES: Record<Category, string> = {
   powerpoint: "Halo Jokyuu.Tugas! Saya ingin memesan jasa PowerPoint. Boleh minta informasi lebih lanjut?",
   rangkuman: "Halo Jokyuu.Tugas! Saya ingin memesan jasa rangkuman materi dosen. Boleh minta informasi lebih lanjut?",
   desain: "Halo Jokyuu.Tugas! Saya ingin memesan jasa desain. Boleh minta informasi lebih lanjut?",
+  cv: "Halo Jokyuu.Tugas! Saya ingin memesan jasa pembuatan CV. Boleh minta informasi lebih lanjut?",
+  "tugas-sekolah": "Halo Jokyuu.Tugas! Saya ingin bertanya mengenai layanan bantuan tugas sekolah. Boleh minta informasi lebih lanjut?",
+};
+
+export type DetailField = { key: string; label: string; options?: readonly string[]; placeholder?: string };
+
+/** Pertanyaan tambahan di form pesanan, dan daftar kebutuhan di halaman Layanan. Semuanya wajib diisi. */
+export const DETAIL_FIELDS: Partial<Record<Category, DetailField[]>> = {
+  cv: [
+    { key: "tujuan", label: "Tujuan pembuatan CV", options: ["Melamar pekerjaan", "Magang", "Organisasi atau kepanitiaan", "Mahasiswa dan fresh graduate"] },
+  ],
+  "tugas-sekolah": [
+    { key: "jenjang", label: "Jenjang pendidikan", options: ["SMP", "SMA", "SMK"] },
+    { key: "mapel", label: "Mata pelajaran", placeholder: "Contoh: Biologi" },
+    {
+      key: "bantuan", label: "Jenis bantuan",
+      options: ["Rangkuman materi", "Makalah sekolah", "PowerPoint", "Pengetikan tugas", "Desain tugas atau poster", "Latihan soal dan pembahasan", "Tugas sekolah lainnya"],
+    },
+  ],
 };
 
 /** Ketentuan dari poster daftar harga. */

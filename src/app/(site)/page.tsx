@@ -1,4 +1,4 @@
-import { BadgeCheck, FileText, MessagesSquare, NotebookText, Palette, PenLine, PiggyBank, Presentation, Star as StarIcon, Zap } from "lucide-react";
+import { BadgeCheck, FileText, IdCard, MessagesSquare, NotebookText, Palette, PenLine, PiggyBank, Presentation, School, Star as StarIcon, Zap } from "lucide-react";
 import Link from "next/link";
 import { Heart, Paper, Pencil, Squiggle, Star } from "@/components/deco";
 import { FaqList } from "@/components/faq-list";
@@ -18,6 +18,8 @@ const CARDS: Record<Category, { icon: typeof PenLine; text: string; span: string
   powerpoint: { icon: Presentation, text: "Pembuatan dan perapian presentasi agar lebih menarik dan terstruktur.", span: "lg:col-span-4" },
   rangkuman: { icon: NotebookText, text: "Membantu merangkum materi perkuliahan agar lebih ringkas dan mudah dipelajari.", span: "lg:col-span-4" },
   desain: { icon: Palette, text: "Pembuatan poster sederhana dan desain pengumuman.", span: "lg:col-span-4" },
+  cv: { icon: IdCard, text: "CV yang rapi, menarik, dan profesional untuk melamar kerja, magang, atau organisasi.", span: "lg:col-span-6" },
+  "tugas-sekolah": { icon: School, text: "Untuk siswa SMP, SMA, dan SMK: rangkuman, makalah, PPT, sampai pembahasan latihan soal.", span: "lg:col-span-6" },
 };
 
 const REASONS = [

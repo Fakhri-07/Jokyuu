@@ -53,7 +53,7 @@ export function PriceRow({ service: s }: { service: Service }) {
     <li className="border-t-2 border-dotted border-line py-3 first:border-0">
       <span className="flex items-baseline justify-between gap-5">
         <span>{s.name}</span>
-        <span className="shrink-0 text-right font-display font-extrabold tabular-nums text-grape">
+        <span className={`text-right font-display font-extrabold tabular-nums text-grape ${s.price_type === "custom" ? "text-balance" : "shrink-0"}`}>
           {priceLabel(s)}{s.per_unit && <span className="font-sans text-sm font-normal text-muted"> /{s.unit}</span>}
         </span>
       </span>

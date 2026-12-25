@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Cta, EmptyServices, groupServices, PageIntro, PekanbaruBadge, WhatsAppOrder } from "@/components/sections";
+import { DETAIL_FIELDS, WA_MESSAGES } from "@/lib/content";
 import { getServices, getSettings } from "@/lib/data";
 import { priceLabel } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Layanan",
-  description: "Tulis tangan khusus Pekanbaru, pengetikan Word, formatting dan editing dokumen, PowerPoint, rangkuman materi, dan desain sederhana.",
+  description: "Tulis tangan khusus Pekanbaru, pengetikan Word, formatting dan editing dokumen, PowerPoint, rangkuman materi, desain sederhana, pembuatan CV, dan bantuan tugas sekolah.",
   alternates: { canonical: "/layanan" },
 };
 
@@ -28,11 +29,14 @@ export default async function Page() {
                 <li key={s.id} className="surface flex flex-col p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
                   <h3 className="text-xl ">{s.name}</h3>
                   <p className="mt-1.5 text-muted">{s.description}</p>
+                  {DETAIL_FIELDS[category]?.filter((f) => f.options).map((f) => (
+                    <p key={f.key} className="mt-3 text-sm text-muted"><span className="font-semibold text-ink">{f.label}:</span> {f.options?.join(", ")}.</p>
+                  ))}
                   {s.note && <p className="mt-2 text-sm text-muted">{s.note}</p>}
                   <p className="mt-auto pt-5 font-display text-xl font-extrabold text-grape">
                     {priceLabel(s)}{s.per_unit && <span className="font-sans text-sm font-normal text-muted"> /{s.unit}</span>}
                   </p>
-                  <WhatsAppOrder phone={settings.whatsapp} message={`Halo ${settings.business_name}! Saya ingin memesan ${s.name}. Boleh minta informasi lebih lanjut?`} about={s.name} className="mt-4 self-start" />
+                  <WhatsAppOrder phone={settings.whatsapp} message={DETAIL_FIELDS[category] && items.length === 1 ? WA_MESSAGES[category] : `Halo ${settings.business_name}! Saya ingin memesan ${s.name}. Boleh minta informasi lebih lanjut?`} about={s.name} className="mt-4 self-start" />
                 </li>
               ))}
             </ul>

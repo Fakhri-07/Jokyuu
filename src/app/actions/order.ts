@@ -2,8 +2,9 @@
 
 import { z } from "zod";
 import { invalid, type ActionState } from "@/lib/action-state";
-import { getSettings } from "@/lib/data";
+import { getServices, getSettings } from "@/lib/data";
 import { formatDate, normalizePhone, waLink } from "@/lib/format";
+import { detailKey, missingDetails } from "@/lib/order-details";
 import { publicClient } from "@/lib/supabase/public";
 
 export type OrderState =
@@ -12,6 +13,7 @@ export type OrderState =
 
 const schema = z.object({
   name: z.string().trim().min(2, "Isi nama kamu.").max(80, "Nama maksimal 80 karakter."),
+  institution: z.string().trim().min(2, "Isi universitas atau sekolahmu.").max(120, "Maksimal 120 karakter."),
   whatsapp: z.string().transform((v, ctx) => {
     const phone = normalizePhone(v);
     if (!phone) ctx.addIssue({ code: "custom", message: "Nomor belum benar. Contoh: 0812 3456 7890." });
@@ -23,6 +25,7 @@ const schema = z.object({
       name: z.string(),
       quantity: z.number({ error: "Isi jumlah halaman atau slide." }).int("Jumlah harus bilangan bulat.")
         .min(1, "Jumlah minimal 1.").max(1000, "Jumlah maksimal 1000.").nullable(),
+      details: z.record(z.string(), z.string().trim().max(200)),
     }), { error: "Pilih minimal satu layanan." })
     .min(1, "Pilih minimal satu layanan."),
   description: z.string().trim().min(10, "Ceritakan tugasnya, minimal 10 karakter.").max(2000, "Maksimal 2000 karakter."),
@@ -46,6 +49,7 @@ export async function submitOrder(_prev: OrderState, form: FormData): Promise<Or
   const text = (key: string) => String(form.get(key) ?? "");
   const parsed = schema.safeParse({
     name: text("name"),
+    institution: text("institution"),
     whatsapp: text("whatsapp"),
     items: parseItems(form.get("items")),
     description: text("description"),
@@ -53,7 +57,15 @@ export async function submitOrder(_prev: OrderState, form: FormData): Promise<Or
     notes: text("notes"),
     pekanbaru: form.get("pekanbaru") === "on",
   });
-  if (!parsed.success) return invalid(parsed.error);
+  // Diperiksa bersama isian lain, supaya semua yang kurang ditandai sekaligus.
+  const services = await getServices();
+  const details = Object.fromEntries(
+    missingDetails(parsed.success ? parsed.data.items : parseItems(form.get("items")), services).map(({ service, field }) => [detailKey(service, field), `${field.label} wajib diisi.`]),
+  );
+  if (!parsed.success || Object.keys(details).length > 0) {
+    const state = parsed.success ? { ok: false, message: "Periksa lagi isian yang ditandai." } : invalid(parsed.error);
+    return { ...state, errors: { ...state.errors, ...details } };
+  }
   const o = parsed.data;
 
   const supabase = publicClient();
@@ -62,11 +74,12 @@ export async function submitOrder(_prev: OrderState, form: FormData): Promise<Or
   const { data, error } = await supabase.rpc("create_order", {
     p_name: o.name,
     p_whatsapp: o.whatsapp,
-    p_items: o.items.map(({ service_id, quantity }) => ({ service_id, quantity })),
+    p_items: o.items.map(({ service_id, quantity, details }) => ({ service_id, quantity, details })),
     p_description: o.description,
     p_deadline: o.deadline,
     p_notes: o.notes,
     p_pekanbaru: o.pekanbaru,
+    p_institution: o.institution,
   });
   if (error) {
     if (error.message.startsWith("ORDER:")) return { ok: false, message: error.message.slice(6) };

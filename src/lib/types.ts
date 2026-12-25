@@ -4,6 +4,8 @@ export const CATEGORIES = {
   powerpoint: "PowerPoint",
   rangkuman: "Rangkuman Materi",
   desain: "Desain",
+  cv: "Pembuatan CV",
+  "tugas-sekolah": "Bantuan Tugas Sekolah",
 } as const;
 export type Category = keyof typeof CATEGORIES;
 
@@ -11,7 +13,7 @@ export const PRICE_TYPES = {
   fixed: "Harga pas",
   starting: "Mulai dari",
   range: "Rentang harga",
-  custom: "Menyesuaikan",
+  custom: "Hubungi admin untuk harga",
 } as const;
 export type PriceType = keyof typeof PRICE_TYPES;
 
@@ -66,7 +68,7 @@ export type Testimonial = {
   is_published: boolean;
 };
 
-export type OrderItem = Priced & { id: string; service_name: string; unit: string; quantity: number | null };
+export type OrderItem = Priced & { id: string; service_name: string; unit: string; quantity: number | null; details: Record<string, string> };
 
 export type Payment = {
   id: string;
@@ -80,6 +82,8 @@ export type OrderSummary = {
   id: string;
   code: string;
   customer_name: string;
+  /** Universitas atau sekolah. Kosong pada pesanan lama. */
+  institution: string;
   deadline: string;
   status: Status;
   /** Diisi admin. null: belum ditentukan. */

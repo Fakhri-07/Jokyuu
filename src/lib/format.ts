@@ -2,8 +2,10 @@ import type { Priced } from "./types";
 
 export const rupiah = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
+export const ASK_PRICE = "Hubungi Admin untuk Harga";
+
 export function priceLabel(s: Priced) {
-  if (s.price_type === "custom" || s.price_min === null) return "Menyesuaikan";
+  if (s.price_type === "custom" || s.price_min === null) return ASK_PRICE;
   if (s.price_type === "range" && s.price_max !== null) return `${rupiah(s.price_min)}–${rupiah(s.price_max)}`;
   if (s.price_type === "starting") return `Mulai ${rupiah(s.price_min)}`;
   return s.price_min === 0 ? "Gratis" : rupiah(s.price_min);
@@ -12,7 +14,7 @@ export function priceLabel(s: Priced) {
 /** Harga terendah satu kategori, misalnya "Mulai Rp1.000/halaman". Layanan gratis tidak dihitung. */
 export function startingPrice(items: (Priced & { per_unit: boolean; unit: string })[]) {
   const priced = items.filter((s) => s.price_min);
-  if (priced.length === 0) return "Menyesuaikan";
+  if (priced.length === 0) return ASK_PRICE;
   const lowest = priced.reduce((a, b) => ((b.price_min ?? 0) < (a.price_min ?? 0) ? b : a));
   const label = priced.length === 1 ? priceLabel(lowest) : `Mulai ${rupiah(lowest.price_min ?? 0)}`;
   return lowest.per_unit ? `${label}/${lowest.unit}` : label;
@@ -20,6 +22,9 @@ export function startingPrice(items: (Priced & { per_unit: boolean; unit: string
 
 /** Tarif satuan, misalnya "Rp1.000/halaman". Hanya informasi, tidak pernah dikalikan jumlah. */
 export const rateLabel = (s: Priced & { unit: string }) => (s.unit ? `${priceLabel(s)}/${s.unit}` : priceLabel(s));
+
+/** Seperti rateLabel, tetapi enak dibaca di dalam daftar pesanan. */
+export const rateNote = (s: Priced & { unit: string }) => (s.price_type === "custom" ? "Harga ditentukan admin" : `Tarif ${rateLabel(s)}`);
 
 export const finalPriceLabel = (price: number | null) => (price === null ? "Belum ditentukan" : rupiah(price));
 

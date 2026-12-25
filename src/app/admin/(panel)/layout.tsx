@@ -5,7 +5,7 @@ import { AdminNav } from "@/components/admin/nav";
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto grid w-full max-w-[96rem] flex-1 content-start gap-6 px-4 py-5 md:px-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8 lg:py-8">
+    <div className="mx-auto grid w-full max-w-[108rem] flex-1 content-start gap-6 px-4 py-5 md:px-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8 lg:py-8">
       <aside className="min-w-0 lg:sticky lg:top-8 lg:self-start">
         <div className="mb-3 flex items-center justify-between lg:mb-6 lg:block">
           <Link href="/" className="font-display text-xl font-extrabold text-grape">Jokyuu.Tugas</Link>

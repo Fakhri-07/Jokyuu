@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/pesanan">
 
   let query = supabase.from("orders").select(ORDER_COLUMNS, { count: "exact" });
   if (status) query = query.eq("status", status);
-  if (q) query = query.or(`code.ilike.%${q}%,customer_name.ilike.%${q}%`);
+  if (q) query = query.or(`code.ilike.%${q}%,customer_name.ilike.%${q}%,institution.ilike.%${q}%`);
   const { data, count, error } = await query
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/pesanan">
       <h1 className="text-4xl font-medium">Riwayat pesanan</h1>
       <form className="mt-6 flex gap-2" role="search">
         {status && <input type="hidden" name="status" value={status} />}
-        <input name="q" defaultValue={q} key={q} type="search" aria-label="Cari kode atau nama" placeholder="Cari kode atau nama" className="field max-w-sm" />
+        <input name="q" defaultValue={q} key={q} type="search" aria-label="Cari kode, nama, atau sekolah" placeholder="Cari kode, nama, atau sekolah" className="field max-w-sm" />
         <button className={primaryButton}>Cari</button>
       </form>
       <nav aria-label="Filter status" className="my-5 flex gap-2 overflow-x-auto pb-1">

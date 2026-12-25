@@ -30,13 +30,13 @@ const rows = async <T = Record<string, unknown>>(sql: string, params: unknown[] 
   (await db.query<T>(sql, params)).rows;
 
 const ids: Record<string, string> = {};
-type Input = { name?: string; wa?: string; items?: unknown; desc?: string; deadline?: string; pku?: boolean };
+type Input = { name?: string; wa?: string; items?: unknown; desc?: string; deadline?: string; pku?: boolean; from?: string | null };
 async function order(input: Input = {}) {
   const items = input.items ?? [{ service_id: ids["pengetikan-word"], quantity: 12 }];
   const [row] = await rows<{ r: { id: string; code: string } }>(
-    `select public.create_order($1, $2, $3::jsonb, $4, coalesce($5::date, (now() at time zone 'Asia/Jakarta')::date + 3), '', $6) r`,
+    `select public.create_order($1, $2, $3::jsonb, $4, coalesce($5::date, (now() at time zone 'Asia/Jakarta')::date + 3), '', $6, $7) r`,
     [input.name ?? "Budi", input.wa ?? "0812-3456-7890", JSON.stringify(items),
-     input.desc ?? "Ketik ulang catatan kuliah", input.deadline ?? null, input.pku ?? false],
+     input.desc ?? "Ketik ulang catatan kuliah", input.deadline ?? null, input.pku ?? false, input.from === undefined ? "Universitas Riau" : input.from],
   );
   return row.r;
 }
@@ -73,6 +73,24 @@ describe("create_order", () => {
     expect(await rows("select status from order_status_history")).toEqual([{ status: "menunggu" }]);
   });
 
+  it("menyimpan institusi dan jawaban khusus CV serta tugas sekolah", async () => {
+    await as("anon");
+    const sekolah = { jenjang: "SMA", mapel: "Biologi", bantuan: "Latihan soal dan pembahasan" };
+    await order({ from: " SMA Negeri 1 Pekanbaru ", items: [
+      { service_id: ids["pembuatan-cv"], details: { tujuan: "Magang" } }, { service_id: ids["bantuan-tugas-sekolah"], details: sekolah },
+    ] });
+    await order({ from: null });
+    await as("authenticated", ADMIN);
+    expect(await rows("select institution, final_price from orders order by institution desc")).toEqual([
+      { institution: "SMA Negeri 1 Pekanbaru", final_price: null }, { institution: "", final_price: null },
+    ]);
+    expect(await rows("select service_name, price_type, price_min, details from order_items order by service_name")).toMatchObject([
+      { service_name: "Bantuan Tugas Sekolah", price_type: "custom", price_min: null, details: sekolah },
+      { service_name: "Pembuatan CV", price_type: "custom", price_min: null, details: { tujuan: "Magang" } },
+      { service_name: "Pengetikan Word", details: {} },
+    ]);
+  });
+
   it("jumlah halaman boleh dikosongkan", async () => {
     await as("anon");
     await order({ items: [{ service_id: ids["penyusunan-makalah"], quantity: null }] });
@@ -89,6 +107,9 @@ describe("create_order", () => {
 
   it.each<[string, () => Input, RegExp]>([
     ["nama kosong", () => ({ name: " " }), /Nama/],
+    ["institusi kosong", () => ({ from: " " }), /Universitas/],
+    ["jawaban bukan objek", () => ({ items: [{ service_id: ids["pembuatan-cv"], details: "x" }] }), /tidak valid/],
+    ["jawaban terlalu panjang", () => ({ items: [{ service_id: ids["pembuatan-cv"], details: { a: "x".repeat(2000) } }] }), /tidak valid/],
     ["nomor salah", () => ({ wa: "12345" }), /WhatsApp/],
     ["deskripsi pendek", () => ({ desc: "x" }), /Deskripsi/],
     ["deadline lampau", () => ({ deadline: "2020-01-01" }), /masa lalu/],
@@ -144,7 +165,7 @@ describe("hak akses", () => {
     await db.exec(`update services set is_active = false where slug = 'poster-sederhana';
       insert into testimonials (name, content, rating, is_published) values ('Ani', 'Rapi sekali', 5, true), ('Edo', 'Draf saja', 4, false)`);
     await as("anon");
-    expect(await rows("select id from services")).toHaveLength(12);
+    expect(await rows("select id from services")).toHaveLength(14);
     expect(await rows("select name from testimonials")).toEqual([{ name: "Ani" }]);
   });
 
@@ -224,9 +245,9 @@ it("migrasi mengubah status lama tanpa menghapus pesanan", async () => {
     insert into orders (code, customer_id, customer_name, description, deadline, status, estimate_min, final_price)
     select s, c.id, 'Budi', 'Pesanan lama', '2027-01-01', s, 7000, 9000 from customers c,
       unnest(array['baru', 'dikonfirmasi', 'dikerjakan', 'revisi', 'selesai', 'dibatalkan']) s`);
-  await run(files[3]);
-  const { rows: after } = await old.query("select code, status, estimate_min, final_price from orders order by code");
-  const keep = { estimate_min: 7000, final_price: 9000 };
+  for (const f of files.slice(3)) await run(f);
+  const { rows: after } = await old.query("select code, status, estimate_min, final_price, institution from orders order by code");
+  const keep = { estimate_min: 7000, final_price: 9000, institution: "" };
   expect(after).toEqual([
     { code: "baru", status: "menunggu", ...keep }, { code: "dibatalkan", status: "dibatalkan", ...keep }, { code: "dikerjakan", status: "diproses", ...keep },
     { code: "dikonfirmasi", status: "menunggu", ...keep }, { code: "revisi", status: "diproses", ...keep }, { code: "selesai", status: "selesai", ...keep },

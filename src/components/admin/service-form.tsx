@@ -26,7 +26,7 @@ export function ServiceForm({ service: s, nextOrder = 0 }: { service?: Service; 
             <TextField label="Urutan tampil" name="sort_order" type="number" min={0} defaultValue={s?.sort_order ?? nextOrder} error={e.sort_order} hint="Angka kecil tampil lebih dulu." />
           </div>
           <div className="flex flex-wrap gap-x-8">
-            <Checkbox name="per_unit" label="Harga dikali jumlah" defaultChecked={s?.per_unit} />
+            <Checkbox name="per_unit" label="Tanyakan jumlahnya di form pesanan" defaultChecked={s?.per_unit} />
             <Checkbox name="pekanbaru_only" label="Khusus Pekanbaru" defaultChecked={s?.pekanbaru_only} />
             <Checkbox name="is_active" label="Tampil di website" defaultChecked={s?.is_active ?? true} />
           </div>

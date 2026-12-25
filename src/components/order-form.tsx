@@ -1,16 +1,18 @@
 "use client";
 
-import { FileText, NotebookText, Palette, Paperclip, PenLine, Presentation, X } from "lucide-react";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { FileText, IdCard, NotebookText, Palette, Paperclip, PenLine, Presentation, School, X } from "lucide-react";
+import { useActionState, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { submitOrder, type OrderState } from "@/app/actions/order";
 import { EmptyState } from "@/components/empty-state";
-import { Checkbox, primaryButton, submitWith, TextArea, TextField } from "@/components/form";
+import { Checkbox, primaryButton, Select, submitWith, TextArea, TextField } from "@/components/form";
 import { Mascot } from "@/components/mascot";
 import { OrderSuccess } from "@/components/order-success";
 import { outlineButton } from "@/components/pill";
 import { toast } from "@/components/toast";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { rateLabel } from "@/lib/format";
+import { DETAIL_FIELDS } from "@/lib/content";
+import { rateLabel, rateNote } from "@/lib/format";
+import { detailKey } from "@/lib/order-details";
 import { ACCEPT, fileProblem, MAX_FILES, uploadOrderFiles } from "@/lib/order-files";
 import { CATEGORIES, type Category, type Service } from "@/lib/types";
 
@@ -20,6 +22,8 @@ const GUIDE: Record<Category, { icon: typeof PenLine; example: string }> = {
   powerpoint: { icon: Presentation, example: "PPT presentasi kelompok, tema biru, materi dari file Word" },
   rangkuman: { icon: NotebookText, example: "rangkum materi pertemuan 3 sampai 5 jadi poin-poin" },
   desain: { icon: Palette, example: "poster A3 seminar kampus, lengkap dengan tanggal dan narasumber" },
+  cv: { icon: IdCard, example: "lulusan SMK jurusan akuntansi, pernah magang 3 bulan, bisa Excel, ingin desain warna biru" },
+  "tugas-sekolah": { icon: School, example: "10 soal persamaan kuadrat, dibahas langkah pengerjaannya" },
 };
 
 export function OrderForm({ services, initialSlug, today }: { services: Service[]; initialSlug?: string; today: string }) {
@@ -28,6 +32,8 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
     const initial = services.find((s) => s.slug === initialSlug);
     return initial ? { [initial.id]: "" } : {};
   });
+  // Jawaban pertanyaan tambahan, per layanan.
+  const [details, setDetails] = useState<Record<string, Record<string, string>>>({});
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
   const alert = useRef<HTMLDivElement>(null);
@@ -59,6 +65,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
     service_id: s.id,
     name: s.name,
     quantity: s.per_unit && quantities[s.id].trim() ? Number(quantities[s.id]) : null,
+    details: Object.fromEntries((DETAIL_FIELDS[s.category] ?? []).map((f) => [f.key, details[s.id]?.[f.key] ?? ""])),
   }));
   const message = state && !state.ok ? state.message : "";
   const expression = pending ? "working" : message ? "sleepy" : chosen.length === 0 ? "thinking" : "working";
@@ -76,6 +83,9 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
   };
 
   const categories = (Object.keys(CATEGORIES) as Category[]).filter((c) => services.some((s) => s.category === c));
+  const only = (category: Category) => chosen.length > 0 && chosen.every((s) => s.category === category);
+  const descriptionLabel = only("cv") ? "Informasi atau pengalaman yang ingin dimasukkan" : only("tugas-sekolah") ? "Detail tugas"
+    : chosen.some((s) => s.category === "cv") ? "Detail pekerjaan, termasuk isi CV" : "Detail pekerjaan";
   const example = GUIDE[chosen[0]?.category ?? "dokumen"].example;
 
   return (
@@ -103,6 +113,20 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
                               <span className="font-semibold tabular-nums text-grape">{rateLabel(s)}</span>
                             </span>
                           </label>
+                          {active && DETAIL_FIELDS[s.category] && (
+                            <div className="grid gap-4 pb-4 pl-8 pr-1 sm:grid-cols-2">
+                              {DETAIL_FIELDS[s.category]?.map((f) => {
+                                const props = {
+                                  label: f.label, name: detailKey(s, f), error: errors[detailKey(s, f)], value: details[s.id]?.[f.key] ?? "",
+                                  onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+                                    setDetails((d) => ({ ...d, [s.id]: { ...d[s.id], [f.key]: e.target.value } })),
+                                };
+                                return f.options
+                                  ? <Select key={f.key} {...props} options={{ "": "Pilih…", ...Object.fromEntries(f.options.map((o) => [o, o])) }} />
+                                  : <TextField key={f.key} {...props} maxLength={80} placeholder={f.placeholder} />;
+                              })}
+                            </div>
+                          )}
                           {active && s.per_unit && (
                             <label className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-3 pl-8">
                               <span className="text-sm text-muted">Jumlah {s.unit} (opsional)</span>
@@ -131,7 +155,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
         <fieldset className="surface p-6">
           <legend className="float-left mb-4 w-full font-display text-2xl font-extrabold">Ceritakan tugasnya</legend>
           <div className="clear-both space-y-5">
-            <TextArea label="Detail pekerjaan" name="description" rows={5} maxLength={2000} error={errors.description} placeholder={`Contoh: ${example}`} />
+            <TextArea label={descriptionLabel} name="description" rows={5} maxLength={2000} error={errors.description} placeholder={`Contoh: ${example}`} />
             <TextField label="Dibutuhkan tanggal" name="deadline" type="date" min={today} error={errors.deadline} />
             <div>
               <p className="mb-1.5 font-medium">File bahan tugas (opsional)</p>
@@ -163,8 +187,9 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
 
         <fieldset className="surface p-6">
           <legend className="float-left mb-4 w-full font-display text-2xl font-extrabold">Kontak kamu</legend>
-          <div className="clear-both grid gap-5 sm:grid-cols-2">
+          <div className="clear-both space-y-5">
             <TextField label="Nama" name="name" autoComplete="name" maxLength={80} error={errors.name} />
+            <TextField label="Universitas / Sekolah" name="institution" autoComplete="organization" maxLength={120} error={errors.institution} placeholder="Contoh: Universitas Muhammadiyah Riau / SMA Negeri 1 Pekanbaru" />
             <TextField label="Nomor WhatsApp" name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812 3456 7890" error={errors.whatsapp} />
           </div>
         </fieldset>
@@ -182,7 +207,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
               {chosen.map((s) => (
                 <li key={s.id} className="border-t-2 border-dotted border-line py-2.5 first:border-0">
                   {s.name}
-                  <span className="block text-sm text-muted">Tarif {rateLabel(s)}</span>
+                  <span className="block text-sm text-muted">{rateNote(s)}</span>
                 </li>
               ))}
             </ul>
