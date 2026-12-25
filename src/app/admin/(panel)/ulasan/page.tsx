@@ -17,9 +17,9 @@ export default async function Page() {
   return (
     <>
       <h1 className="text-4xl font-medium">Ulasan</h1>
-      <p className="mt-2 text-mist">Masukkan ulasan asli dari pelanggan, sebaiknya dengan izin mereka. Bagian ulasan di beranda muncul setelah ada yang ditampilkan.</p>
+      <p className="mt-2 text-muted">Masukkan ulasan asli dari pelanggan, sebaiknya dengan izin mereka. Bagian ulasan di beranda muncul setelah ada yang ditampilkan.</p>
       {list.length > 0 && (
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line">
+        <div className="surface mt-6 overflow-hidden">
           {list.map((t) => (
             <Row key={t.id} title={t.name} meta={<>{t.rating}/5, {t.is_published ? "tampil" : "draf"}</>}>
               <TestimonialForm testimonial={t} />

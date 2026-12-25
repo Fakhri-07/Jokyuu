@@ -20,7 +20,7 @@ export function AdminNav() {
         const active = href === "/admin" ? path === href : path.startsWith(href);
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full px-4 text-mist transition-colors hover:text-cream aria-[current=page]:bg-cream aria-[current=page]:font-semibold aria-[current=page]:text-ink">
+            className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full px-4 text-muted transition-colors hover:text-ink aria-[current=page]:bg-grape aria-[current=page]:font-semibold aria-[current=page]:text-white">
             <Icon className="size-4.5" aria-hidden /> {label}
           </Link>
         );

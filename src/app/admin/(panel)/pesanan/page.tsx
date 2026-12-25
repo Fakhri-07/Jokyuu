@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyState } from "@/components/empty-state";
 import { ORDER_COLUMNS, OrderList } from "@/components/admin/order-list";
 import { primaryButton } from "@/components/form";
 import { requireAdmin } from "@/lib/auth";
@@ -45,19 +46,19 @@ export default async function Page({ searchParams }: PageProps<"/admin/pesanan">
       <nav aria-label="Filter status" className="my-5 flex gap-2 overflow-x-auto pb-1">
         {[["", "Semua"], ...Object.entries(STATUSES)].map(([key, label]) => (
           <Link key={key} href={link({ status: key })} aria-current={key === status ? "true" : undefined}
-            className="flex min-h-11 shrink-0 items-center rounded-full border border-line px-4 hover:border-lilac aria-[current=true]:border-cream aria-[current=true]:bg-cream aria-[current=true]:text-ink">
+            className="flex min-h-11 shrink-0 items-center rounded-full border border-line px-4 hover:border-grape aria-[current=true]:border-grape aria-[current=true]:bg-grape aria-[current=true]:text-white">
             {label}
           </Link>
         ))}
       </nav>
       {orders.length > 0 ? <OrderList orders={orders} /> : (
-        <p className="rounded-3xl border border-dashed border-line p-8 text-mist">
-          {q || status ? "Tidak ada pesanan yang cocok." : "Belum ada pesanan."}
-        </p>
+        <EmptyState title={q || status ? "Tidak ada pesanan yang cocok" : "Belum ada pesanan"}>
+          {q || status ? "Coba kata kunci atau status lain." : "Pesanan dari form website akan muncul di sini."}
+        </EmptyState>
       )}
       <div className="mt-5 flex items-center justify-between gap-4">
-        {page > 1 ? <Link href={link({ hal: page - 1 })} className="py-2 font-semibold text-lilac">Sebelumnya</Link> : <span />}
-        {(count ?? 0) > page * PAGE_SIZE && <Link href={link({ hal: page + 1 })} className="py-2 font-semibold text-lilac">Berikutnya</Link>}
+        {page > 1 ? <Link href={link({ hal: page - 1 })} className="py-2 font-semibold text-grape">Sebelumnya</Link> : <span />}
+        {(count ?? 0) > page * PAGE_SIZE && <Link href={link({ hal: page + 1 })} className="py-2 font-semibold text-grape">Berikutnya</Link>}
       </div>
     </>
   );

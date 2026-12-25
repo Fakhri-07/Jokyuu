@@ -1,53 +1,44 @@
 @import "tailwindcss";
 
+/* Warna diambil dari character sheet maskot. */
 @theme {
-  --color-night: #000000;
-  --color-dusk: #0b0a0d;
-  --color-card: #0f0e12;
-  --color-line: #4b4852;
-  --color-brand: #5e3a8c;
-  --color-lilac: #d9c8f5;
-  --color-cream: #f6f5f7;
-  --color-mist: #bcb8c2;
-  --color-ink: #0b0a0d;
-  --color-lime: #dcebae;
-  --color-rose: #ffb3c1;
+  --color-paper: #fffbf6;
+  --color-lav: #f1e9fd;
+  --color-soft: #dfcff8;
+  --color-line: #d8c8f1;
+  --color-lilac: #b496e6;
+  --color-grape: #5b3a94;
+  --color-ink: #33204c;
+  --color-muted: #64557a;
+  --color-pink: #f8bfd2;
+  --color-blush: #fdeaf1;
+  --color-star: #f8d270;
+  --color-leaf: #2c6a47;
+  --color-rose: #b02a50;
 
   --font-sans: var(--font-onest), system-ui, sans-serif;
-  --font-display: var(--font-onest), system-ui, sans-serif;
+  --font-display: var(--font-rounded), system-ui, sans-serif;
 
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-blink: blink 5s infinite;
-  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --shadow-soft: 0 10px 30px -12px rgb(91 58 148 / 0.28);
+  --shadow-lift: 0 18px 40px -14px rgb(91 58 148 / 0.4);
 
-  @keyframes float {
-    50% { translate: 0 -14px; rotate: 3deg; }
-  }
-  @keyframes blink {
-    0%, 92%, 100% { scale: 1 1; }
-    95% { scale: 1 0.1; }
-  }
-  @keyframes rise {
-    from { opacity: 0; translate: 0 22px; }
-  }
+  --animate-float: float 5.5s ease-in-out infinite;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+  --animate-page: page 0.45s ease-out both;
+
+  @keyframes float { 50% { translate: 0 -12px; } }
+  @keyframes twinkle { 50% { scale: 0.8; opacity: 0.55; } }
+  @keyframes page { from { opacity: 0; } }
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    color-scheme: dark;
-    background: var(--color-night);
-  }
-  body {
-    background: var(--color-night);
-    color: var(--color-cream);
-    overflow-wrap: break-word;
-  }
-  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  html { scroll-behavior: smooth; background: var(--color-paper); }
+  body { background: var(--color-paper); color: var(--color-ink); overflow-wrap: break-word; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; text-wrap: balance; }
   p { text-wrap: pretty; }
-  button, summary, select, label:has(input[type="checkbox"]) { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-lilac); outline-offset: 3px; }
-  ::selection { background: var(--color-lilac); color: var(--color-ink); }
+  button, summary, select, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-lilac); outline-offset: 3px; }
+  ::selection { background: var(--color-soft); }
   summary::-webkit-details-marker { display: none; }
 }
 
@@ -61,35 +52,29 @@
 
 @utility title {
   font-family: var(--font-display);
-  text-transform: uppercase;
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem);
+}
+
+@utility surface {
+  border-radius: 1.75rem;
+  background: white;
+  box-shadow: var(--shadow-soft);
 }
 
 @utility field {
   width: 100%;
   min-height: 3rem;
-  border-radius: 0.9rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-dusk);
-  padding: 0.65rem 0.95rem;
-  color: var(--color-cream);
-  &::placeholder { color: #8b8792; }
-  &:focus { border-color: var(--color-lilac); outline: none; box-shadow: 0 0 0 3px rgb(217 200 245 / 0.25); }
+  border-radius: 1rem;
+  border: 2px solid var(--color-line);
+  background: white;
+  padding: 0.6rem 0.95rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &::placeholder { color: #85779a; }
+  &:focus { border-color: var(--color-grape); outline: none; box-shadow: 0 0 0 4px rgb(180 150 230 / 0.3); }
   &[aria-invalid="true"] { border-color: var(--color-rose); }
-}
-
-/* Muncul halus saat digulir; browser yang belum mendukung langsung menampilkan isinya. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,7 @@ Dibuat dengan Next.js, TypeScript, Tailwind CSS, dan Supabase (PostgreSQL).
 2. Buka **SQL Editor**, lalu jalankan isi kedua file ini secara berurutan, masing-masing satu kali:
    - `supabase/migrations/20261225000001_schema.sql` (tabel, fungsi, dan hak akses)
    - `supabase/migrations/20261225000002_initial_data.sql` (layanan, harga, dan pengaturan awal)
+   - `supabase/migrations/20261225000003_revisi_harga.sql` (revisi harga makalah dan rangkuman)
 3. Buka **Authentication → Users → Add user**, lalu buat akun admin dengan email dan password yang kuat.
 4. Daftarkan akun itu sebagai admin lewat SQL Editor (ganti emailnya):
 
@@ -64,6 +65,7 @@ Paket Hobby Vercel hanya untuk penggunaan non-komersial. Proyek Supabase gratis 
 - `src/app/actions`: proses simpan data (server actions)
 - `src/lib`: akses data, autentikasi, format harga
 - `supabase/migrations`: skema database
+- `public/images/mascots`: enam pose maskot asli, dipakai lewat `src/components/mascot.tsx`
 
 ## Mengubah isi
 

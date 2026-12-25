@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 export default async function Page() {
   return (
     <>
-      <PageIntro title="Cara pesan">Empat langkah, tanpa perlu bikin akun.</PageIntro>
+      <PageIntro title="Cara pesan" expression="working" message>Empat langkah, tanpa perlu bikin akun.</PageIntro>
       <div className="wrap grid gap-16">
         <Steps />
         <div className="grid gap-4 md:grid-cols-2">
-          <section className="rounded-3xl bg-cream p-7 text-ink">
-            <h2 className="text-2xl font-medium">Siapkan sebelum pesan</h2>
+          <section className="surface p-7">
+            <h2 className="text-2xl">Siapkan sebelum pesan</h2>
             <ul className="mt-4 list-disc space-y-2 pl-5">
               <li>Perintah atau instruksi tugasnya.</li>
               <li>Perkiraan jumlah halaman atau slide.</li>
@@ -26,9 +26,9 @@ export default async function Page() {
               <li>File, foto, atau materi pendukung untuk dikirim lewat WhatsApp.</li>
             </ul>
           </section>
-          <section className="rounded-3xl border border-line p-7">
-            <h2 className="text-2xl font-medium">Ketentuan</h2>
-            <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-lilac">{TERMS.map((t) => <li key={t}>{t}</li>)}</ul>
+          <section className="rounded-[1.75rem] border-2 border-dashed border-lilac p-7">
+            <h2 className="text-2xl">Ketentuan</h2>
+            <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-grape">{TERMS.map((t) => <li key={t}>{t}</li>)}</ul>
           </section>
         </div>
       </div>

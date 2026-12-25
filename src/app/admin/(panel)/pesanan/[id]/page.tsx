@@ -15,7 +15,7 @@ import { PAYMENT_METHODS, STATUSES, type OrderDetail } from "@/lib/types";
 export const metadata: Metadata = { title: "Detail pesanan" };
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="rounded-3xl bg-card p-6"><h2 className="mb-4 text-xl font-medium">{title}</h2>{children}</section>;
+  return <section className="surface p-6"><h2 className="mb-4 text-xl font-medium">{title}</h2>{children}</section>;
 }
 
 export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">) {
@@ -37,7 +37,7 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
 
   return (
     <>
-      <Link href="/admin/pesanan" className="inline-block py-2 text-mist hover:text-cream">Semua pesanan</Link>
+      <Link href="/admin/pesanan" className="inline-block py-2 text-muted hover:text-ink">Semua pesanan</Link>
       <div className="mb-6 mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-3xl font-medium sm:text-4xl">{o.code}</h1>
         <StatusBadge status={o.status} />
@@ -46,7 +46,7 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
         <div className="space-y-4">
           <Panel title="Pelanggan">
             <p className="text-lg font-semibold">{o.customer_name}</p>
-            <p className="text-mist">{displayPhone(phone)}</p>
+            <p className="text-muted">{displayPhone(phone)}</p>
             <a href={waLink(phone, `Halo ${o.customer_name}, ini admin Jokyuu.Tugas soal pesanan ${o.code}.`)}
               target="_blank" rel="noopener noreferrer" className={`mt-4 ${outlineButton}`}><WhatsAppIcon /> Chat pelanggan</a>
           </Panel>
@@ -54,7 +54,7 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
             <ul>
               {o.order_items.map((i) => (
                 <li key={i.id} className="flex justify-between gap-4 border-t border-line/60 py-2.5 first:border-0 first:pt-0">
-                  <span>{i.service_name}<span className="block text-sm text-mist">{priceLabel(i)}{i.unit && ` × ${i.quantity} ${i.unit}`}</span></span>
+                  <span>{i.service_name}<span className="block text-sm text-muted">{priceLabel(i)}{i.unit && ` × ${i.quantity} ${i.unit}`}</span></span>
                   <span className="tabular-nums">{estimateLabel(estimate([{ ...i, per_unit: true }]))}</span>
                 </li>
               ))}
@@ -63,18 +63,18 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
               <span>Estimasi</span><span className="tabular-nums">{estimateLabel({ min: o.estimate_min, max: o.estimate_max })}</span>
             </p>
             <dl className="mt-6 space-y-4">
-              <div><dt className="text-sm text-mist">Deadline</dt><dd className="font-semibold">{formatDate(o.deadline)}</dd></div>
-              <div><dt className="text-sm text-mist">Deskripsi</dt><dd className="whitespace-pre-wrap">{o.description}</dd></div>
-              {o.notes && <div><dt className="text-sm text-mist">Catatan pelanggan</dt><dd className="whitespace-pre-wrap">{o.notes}</dd></div>}
-              {o.pekanbaru_confirmed && <div><dt className="text-sm text-mist">Lokasi</dt><dd>Pelanggan mengonfirmasi berada di Pekanbaru</dd></div>}
+              <div><dt className="text-sm text-muted">Deadline</dt><dd className="font-semibold">{formatDate(o.deadline)}</dd></div>
+              <div><dt className="text-sm text-muted">Deskripsi</dt><dd className="whitespace-pre-wrap">{o.description}</dd></div>
+              {o.notes && <div><dt className="text-sm text-muted">Catatan pelanggan</dt><dd className="whitespace-pre-wrap">{o.notes}</dd></div>}
+              {o.pekanbaru_confirmed && <div><dt className="text-sm text-muted">Lokasi</dt><dd>Pelanggan mengonfirmasi berada di Pekanbaru</dd></div>}
             </dl>
           </Panel>
           <Panel title="Pembayaran">
-            {o.payments.length === 0 ? <p className="text-mist">Belum ada pembayaran.</p> : (
+            {o.payments.length === 0 ? <p className="text-muted">Belum ada pembayaran.</p> : (
               <ul>
                 {o.payments.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line/60 py-2 first:border-0">
-                    <span><span className="font-semibold tabular-nums">{rupiah(p.amount)}</span> <span className="text-mist">{PAYMENT_METHODS[p.method]}, {formatDate(p.paid_at)}{p.note && `. ${p.note}`}</span></span>
+                    <span><span className="font-semibold tabular-nums">{rupiah(p.amount)}</span> <span className="text-muted">{PAYMENT_METHODS[p.method]}, {formatDate(p.paid_at)}{p.note && `. ${p.note}`}</span></span>
                     <DeleteButton action={deletePayment} id={p.id} label="Hapus" confirm={`Hapus catatan pembayaran ${rupiah(p.amount)}?`} />
                   </li>
                 ))}
@@ -93,7 +93,7 @@ export default async function Page({ params }: PageProps<"/admin/pesanan/[id]">)
           <Panel title="Riwayat status">
             <ol className="space-y-2">
               {o.order_status_history.map((h) => (
-                <li key={h.id} className="flex justify-between gap-4"><span>{STATUSES[h.status]}</span><span className="text-mist">{formatDateTime(h.created_at)}</span></li>
+                <li key={h.id} className="flex justify-between gap-4"><span>{STATUSES[h.status]}</span><span className="text-muted">{formatDateTime(h.created_at)}</span></li>
               ))}
             </ol>
           </Panel>

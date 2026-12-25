@@ -69,8 +69,16 @@ describe("create_order", () => {
     await as("anon");
     expect(await order({ items: [{ service_id: ids["poster-sederhana"] }] }))
       .toMatchObject({ estimate_min: 15000, estimate_max: 25000 });
-    expect(await order({ items: [{ service_id: ids["penyusunan-makalah"] }, { service_id: ids["editing-dokumen"] }] }))
-      .toMatchObject({ estimate_min: 15000, estimate_max: null });
+    expect(await order({ items: [{ service_id: ids["rangkuman-materi"] }, { service_id: ids["editing-dokumen"] }] }))
+      .toMatchObject({ estimate_min: 25000, estimate_max: null });
+  });
+
+  it("makalah Rp1.000/halaman, cover sendiri gratis, dibuatkan Rp5.000", async () => {
+    await as("anon");
+    const paper = { service_id: ids["penyusunan-makalah"], quantity: 10 };
+    expect(await order({ items: [paper] })).toMatchObject({ estimate_min: 10000, estimate_max: 10000 });
+    expect(await order({ items: [paper, { service_id: ids["cover-dari-pelanggan"] }] })).toMatchObject({ estimate_min: 10000, estimate_max: 10000 });
+    expect(await order({ items: [paper, { service_id: ids["pembuatan-cover"] }] })).toMatchObject({ estimate_min: 15000, estimate_max: 15000 });
   });
 
   it("tulis tangan wajib konfirmasi Pekanbaru", async () => {

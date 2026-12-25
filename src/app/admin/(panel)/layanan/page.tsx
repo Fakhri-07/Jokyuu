@@ -18,13 +18,13 @@ export default async function Page() {
   return (
     <>
       <h1 className="text-4xl font-medium">Layanan &amp; harga</h1>
-      <p className="mt-2 text-mist">Perubahan langsung tampil di website. Pesanan lama tetap memakai harga saat dipesan.</p>
+      <p className="mt-2 text-muted">Perubahan langsung tampil di website. Pesanan lama tetap memakai harga saat dipesan.</p>
       {(Object.keys(CATEGORIES) as Category[]).map((category) => {
         const items = services.filter((s) => s.category === category);
         return items.length === 0 ? null : (
           <section key={category} className="mt-8">
             <h2 className="mb-3 text-xl font-medium">{CATEGORIES[category]}</h2>
-            <div className="overflow-hidden rounded-3xl border border-line">
+            <div className="surface overflow-hidden">
               {items.map((s) => (
                 <Row key={s.id} title={<>{s.name}{!s.is_active && <span className="ml-2 text-sm font-normal text-rose">Disembunyikan</span>}</>}
                   meta={<>{priceLabel(s)}{s.per_unit && ` /${s.unit}`}</>}>

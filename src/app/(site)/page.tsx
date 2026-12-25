@@ -1,26 +1,30 @@
-import { ArrowRight, Star } from "lucide-react";
-import Image from "next/image";
+import { BadgeCheck, FileText, MessagesSquare, NotebookText, Palette, PenLine, PiggyBank, Presentation, Star as StarIcon, Zap } from "lucide-react";
 import Link from "next/link";
-import { Glass } from "@/components/glass";
-import { PillLink } from "@/components/pill";
-import { Cta, EmptyServices, groupServices, PekanbaruBadge } from "@/components/sections";
+import { Heart, Paper, Pencil, Squiggle, Star } from "@/components/deco";
+import { FaqList } from "@/components/faq-list";
+import { Mascot } from "@/components/mascot";
+import { outlineButton, PillLink } from "@/components/pill";
+import { Reveal } from "@/components/reveal";
+import { Cta, EmptyServices, groupServices, PekanbaruBadge, PriceGroups } from "@/components/sections";
+import { Steps } from "@/components/steps";
+import { FAQ } from "@/lib/content";
 import { getServices, getSettings, getTestimonials } from "@/lib/data";
-import { priceLabel, rupiah } from "@/lib/format";
+import { rupiah } from "@/lib/format";
 import type { Category, Service } from "@/lib/types";
 
-const HIGHLIGHTS = ["pengetikan-word", "pembuatan-ppt", "tulis-folio-biasa"];
-
-const CARDS: Record<Category, { text: string; span: string; light?: boolean }> = {
-  "tulis-tangan": { text: "Folio biasa atau double folio, ditulis tangan dengan rapi.", span: "lg:col-span-5" },
-  dokumen: { text: "Pengetikan, formatting, editing, cover, sampai bantuan menyusun makalah.", span: "lg:col-span-7" },
-  powerpoint: { text: "Dibuat dari materimu, atau slide lama yang dirapikan.", span: "lg:col-span-4", light: true },
-  rangkuman: { text: "Materi dosen yang panjang jadi poin penting.", span: "lg:col-span-3" },
-  desain: { text: "Poster dan pengumuman sederhana.", span: "lg:col-span-3" },
+const CARDS: Record<Category, { icon: typeof PenLine; text: string; span: string }> = {
+  "tulis-tangan": { icon: PenLine, text: "Folio biasa atau double folio, ditulis tangan dengan rapi.", span: "lg:col-span-5" },
+  dokumen: { icon: FileText, text: "Makalah dari jurnal, materi dosen, atau bahan lain. Juga pengetikan, formatting, editing, dan cover.", span: "lg:col-span-7" },
+  powerpoint: { icon: Presentation, text: "Dibuat dari materimu, atau slide lama yang dirapikan.", span: "lg:col-span-4" },
+  rangkuman: { icon: NotebookText, text: "Materi dosen yang panjang jadi poin penting.", span: "lg:col-span-4" },
+  desain: { icon: Palette, text: "Poster dan pengumuman sederhana.", span: "lg:col-span-4" },
 };
 
-const PHOTOS = [
-  ["/harga", "/harga.webp", "Daftar harga"],
-  ["/cara-pesan", "/cara-pesan.webp", "Cara pesan"],
+const REASONS = [
+  [PiggyBank, "Ramah di kantong", "Semua harga terbuka di website, tanpa perlu tebak-tebakan."],
+  [BadgeCheck, "Revisi gratis", "Berlaku untuk kesalahan pengerjaan dari kami."],
+  [MessagesSquare, "Konsultasi dulu", "Detail tugas dan harga dibahas sebelum dikerjakan."],
+  [Zap, "Praktis", "Pesan dari HP tanpa bikin akun, lanjut lewat WhatsApp."],
 ] as const;
 
 function lowestPrice(items: Service[]) {
@@ -31,119 +35,137 @@ function lowestPrice(items: Service[]) {
 export default async function Home() {
   const [settings, services, testimonials] = await Promise.all([getSettings(), getServices(), getTestimonials()]);
   const groups = groupServices(services);
-  const highlights = HIGHLIGHTS.flatMap((slug) => services.find((s) => s.slug === slug) ?? []);
 
   return (
     <>
-      {/* Maskot nanti ditempatkan di sisi kanan bagian ini, di dalam atau di depan cincin kaca. */}
-      <section className="wrap relative pb-6 pt-14 md:pt-20">
-        <Glass shape="besar" preload sizes="(min-width: 1100px) 480px, (min-width: 640px) 44vw, 62vw"
-          className="absolute -right-10 -top-6 w-[62vw] max-w-[30rem] animate-float opacity-70 sm:right-[4%] sm:w-[44vw] sm:opacity-100 lg:right-[9%]" />
-        <h1 className="relative animate-rise font-display text-[clamp(2.7rem,0.7rem+8.6vw,7rem)] font-normal uppercase leading-[0.92] tracking-[-0.045em] lg:pl-[7%]">
-          <span className="block">Teman saat</span>
-          <span className="block sm:pl-[0.8em]">deadline</span>
-          <span className="block sm:pl-[0.35em]">menyerang!</span>
-        </h1>
-        <div className="relative mt-8 animate-rise [animation-delay:120ms] sm:text-center">
-          <p className="max-w-[38ch] text-lg sm:mx-auto">
-            Titip pengetikan, tulis tangan, PPT, sampai rangkumanmu di {settings.business_name}.
-          </p>
-          <div className="mt-6"><PillLink href="/pesan">Hitung &amp; pesan</PillLink></div>
-        </div>
-      </section>
-
-      <section className="wrap relative mt-20 grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 className="title">Tentang kami</h2>
-          <p className="mt-4 max-w-[52ch] text-mist">
-            {settings.about || "Bantuan tugas untuk mahasiswa dan pelajar di Pekanbaru dan sekitarnya."}
-          </p>
-          <Link href="/tentang" className="group mt-4 inline-flex min-h-11 items-center gap-3">
-            Selengkapnya
-            <span className="grid size-8 place-items-center rounded-full bg-cream text-ink transition group-hover:translate-x-1 group-hover:bg-lilac"><ArrowRight className="size-4" aria-hidden /></span>
-          </Link>
-        </div>
-        {highlights.length > 0 && (
-          <div className="relative lg:col-span-6 lg:col-start-7">
-            <dl className="relative z-10 grid gap-6 sm:grid-cols-3">
-              {highlights.map((s) => (
-                <div key={s.id} className="flex flex-col-reverse justify-end">
-                  <dt className="mt-1 text-mist">{s.name}{s.per_unit && `, per ${s.unit}`}</dt>
-                  <dd className="font-display text-[2rem] tabular-nums tracking-tight">{priceLabel(s)}</dd>
-                </div>
-              ))}
-            </dl>
-            <Glass shape="kecil" sizes="112px" className="absolute left-[16%] top-full hidden w-28 lg:block" />
-            <Glass shape="sedang" sizes="224px" className="absolute -right-12 top-[70%] hidden w-56 animate-float [animation-delay:-3s] lg:block" />
-          </div>
-        )}
-      </section>
-
-      <section className="wrap mt-24">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-6 lg:pr-[22%]">
+      <section className="relative overflow-hidden bg-lav">
+        <div className="wrap relative grid items-center gap-8 pb-14 pt-10 lg:min-h-[40rem] lg:grid-cols-[1.12fr_1fr] lg:pb-16 lg:pt-8">
           <div>
-            <h2 className="title">Layanan kami</h2>
-            <p className="mt-3 max-w-[44ch] text-mist">Dari tulis tangan sampai desain. Beberapa layanan bisa digabung dalam satu pesanan.</p>
+            <h1 className="text-[clamp(2.35rem,1.2rem+4.7vw,4.35rem)] leading-[1.08] tracking-[-0.03em]">
+              Deadline Menyerang? Tenang, Ada{" "}
+              <span className="relative inline-block text-grape">
+                Jokyuu.Tugas!
+                <Squiggle className="absolute -bottom-2 left-0 h-3 w-full text-pink" />
+              </span>
+            </h1>
+            <p className="mt-7 max-w-[46ch] text-lg text-muted">
+              Teman terbaikmu untuk membantu urusan tugas, dokumen, makalah, dan berbagai kebutuhan perkuliahan.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <PillLink href="/pesan">Pesan Sekarang</PillLink>
+              <Link href="/layanan" className={outlineButton}>Lihat Layanan</Link>
+            </div>
           </div>
-          <PillLink href="/pesan">Pesan sekarang</PillLink>
+          <div className="relative mx-auto w-fit">
+            <div aria-hidden className="absolute -inset-x-6 bottom-0 top-[18%] rounded-[46%_54%_50%_50%/58%_54%_46%_42%] bg-soft lg:-inset-x-12" />
+            <Star className="absolute -left-5 top-[24%] w-8 animate-twinkle text-star lg:-left-10 lg:w-10" />
+            <Heart className="absolute -right-3 top-[46%] w-7 rotate-12 animate-twinkle text-pink [animation-delay:-1.5s] lg:-right-8 lg:w-9" />
+            <Paper className="absolute -left-14 bottom-[14%] hidden w-16 -rotate-12 lg:block" />
+            <Pencil className="absolute -right-14 bottom-[8%] hidden w-16 rotate-6 lg:block" />
+            <Mascot expression="welcome" size="xl" message float preload />
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap mt-20">
+        <div className="mb-8 flex flex-col-reverse items-center justify-between gap-6 md:flex-row md:items-end">
+          <Reveal className="w-full md:pb-4">
+            <h2 className="title">Layanan unggulan</h2>
+            <p className="mt-3 max-w-[46ch] text-lg text-muted">Pilih yang kamu butuhkan. Beberapa layanan bisa digabung dalam satu pesanan.</p>
+          </Reveal>
+          <Mascot expression="working" message size="sm" side="left" float className="shrink-0 md:mr-6" />
         </div>
         {groups.length === 0 ? <EmptyServices settings={settings} /> : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
             {groups.map(({ category, label, items }, i) => {
-              const { text, span, light } = CARDS[category];
+              const { icon: Icon, text, span } = CARDS[category];
               return (
-                <li key={category} className={`reveal ${span}`}>
-                  <Link href={`/layanan#${category}`}
-                    className={`flex h-full min-h-52 flex-col rounded-3xl border p-6 transition-colors ${light ? "border-cream bg-cream text-ink hover:border-lilac hover:bg-lilac" : "border-cream/70 hover:border-lilac hover:bg-card"}`}>
-                    <span className="flex items-center justify-between gap-3">
-                      <span className={`grid size-9 place-items-center rounded-full text-sm ${light ? "bg-ink text-cream" : "bg-cream text-ink"}`} aria-hidden>0{i + 1}</span>
-                      {items.some((s) => s.pekanbaru_only) && <PekanbaruBadge />}
-                    </span>
-                    <h3 className="mt-3 text-2xl font-normal tracking-tight">{label}</h3>
-                    <p className={`mt-1 max-w-[40ch] ${light ? "text-ink/80" : "text-mist"}`}>{text}</p>
-                    <p className="mt-auto pt-4">{lowestPrice(items)}</p>
-                  </Link>
+                <li key={category} className={span}>
+                  <Reveal delay={(i % 3) * 0.07} className="h-full">
+                    <Link href={`/layanan#${category}`} className="surface group flex h-full min-h-52 flex-col p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="grid size-13 place-items-center rounded-2xl bg-lav text-grape transition duration-300 group-hover:-rotate-6 group-hover:bg-grape group-hover:text-white"><Icon className="size-6" aria-hidden /></span>
+                        {items.some((s) => s.pekanbaru_only) && <PekanbaruBadge />}
+                      </span>
+                      <h3 className="mt-4 text-2xl">{label}</h3>
+                      <p className="mt-1 max-w-[44ch] text-muted">{text}</p>
+                      <p className="mt-auto pt-4 font-display text-lg font-extrabold text-grape">{lowestPrice(items)}</p>
+                    </Link>
+                  </Reveal>
                 </li>
               );
             })}
-            <li aria-hidden className="reveal grid min-h-52 place-items-center overflow-hidden rounded-3xl border border-cream/70 lg:col-span-2">
-              <Glass shape="kapsul" sizes="190px" className="w-44 max-w-none" />
-            </li>
           </ul>
         )}
       </section>
 
       <section className="wrap mt-24">
-        <h2 className="title mb-6">Sebelum pesan</h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          {PHOTOS.map(([href, src, label]) => (
-            <Link key={href} href={href} className="reveal group relative block aspect-[2/1] overflow-hidden rounded-3xl border border-cream/70">
-              <Image src={src} alt="" fill sizes="(min-width: 768px) 540px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-linear-to-t from-black/80 to-transparent p-5 pt-14 text-2xl tracking-tight sm:text-3xl">
-                {label}
-                <span className="grid size-11 place-items-center rounded-full bg-cream text-ink transition-colors group-hover:bg-lilac"><ArrowRight className="size-5" aria-hidden /></span>
-              </span>
-            </Link>
-          ))}
-        </div>
+        <Reveal className="rounded-[2.25rem] bg-ink px-6 py-10 text-white sm:px-10 lg:px-14 lg:py-14">
+          <h2 className="title max-w-[18ch]">Kenapa pilih Jokyuu.Tugas?</h2>
+          <ul className="mt-9 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+            {REASONS.map(([Icon, title, text]) => (
+              <li key={title} className="flex gap-4">
+                <Icon className="mt-0.5 size-8 shrink-0 text-pink" strokeWidth={1.75} aria-hidden />
+                <div>
+                  <h3 className="text-xl">{title}</h3>
+                  <p className="mt-1 max-w-[38ch] text-soft">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </section>
 
+      <section className="wrap mt-24">
+        <Reveal><h2 className="title mb-9">Cara pesannya gampang</h2></Reveal>
+        <Steps />
+      </section>
+
+      {services.length > 0 && (
+        <section className="mt-24 bg-lav py-16">
+          <div className="wrap">
+            <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <h2 className="title">Daftar harga</h2>
+                <p className="mt-3 max-w-[48ch] text-lg text-muted">Harga dapat berubah sesuai tingkat kesulitan dan selalu dikonsultasikan dulu.</p>
+              </div>
+              <PillLink href="/pesan">Hitung estimasi</PillLink>
+            </Reveal>
+            <Reveal><PriceGroups services={services} /></Reveal>
+          </div>
+        </section>
+      )}
+
       {testimonials.length > 0 && (
-        <section className="wrap mt-28">
-          <h2 className="title">Kata mereka</h2>
-          <ul className="mt-8 gap-4 sm:columns-2 lg:columns-3">
+        <section className="wrap mt-24">
+          <div className="mb-8 flex flex-col-reverse items-center justify-between gap-6 md:flex-row md:items-end">
+            <Reveal className="w-full md:pb-4"><h2 className="title">Kata mereka</h2></Reveal>
+            <Mascot expression="happy" message size="sm" side="left" float className="shrink-0 md:mr-6" />
+          </div>
+          <ul className="gap-4 sm:columns-2 lg:columns-3">
             {testimonials.map((t) => (
-              <li key={t.id} className="mb-4 break-inside-avoid rounded-3xl border border-line p-6">
-                <p className="flex gap-1 text-lilac" aria-label={`${t.rating} dari 5 bintang`} role="img">
-                  {Array.from({ length: t.rating }, (_, i) => <Star key={i} className="size-4 fill-current" aria-hidden />)}
+              <li key={t.id} className="surface mb-4 break-inside-avoid p-6">
+                <p className="flex gap-1 text-[#e0ab2b]" aria-label={`${t.rating} dari 5 bintang`} role="img">
+                  {Array.from({ length: t.rating }, (_, i) => <StarIcon key={i} className="size-4.5 fill-current" aria-hidden />)}
                 </p>
                 <blockquote className="mt-3 text-lg">{t.content}</blockquote>
-                <p className="mt-4 font-semibold">{t.name}{t.role && <span className="font-normal text-mist">, {t.role}</span>}</p>
+                <p className="mt-4 font-semibold">{t.name}{t.role && <span className="font-normal text-muted">, {t.role}</span>}</p>
               </li>
             ))}
           </ul>
         </section>
       )}
+
+      <section className="wrap mt-24 grid gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-12">
+        <div className="flex flex-col items-center gap-6 lg:items-start">
+          <Reveal className="w-full">
+            <h2 className="title">Sering ditanya</h2>
+            <Link href="/faq" className="mt-2 inline-block py-2 font-semibold text-grape underline decoration-lilac underline-offset-4 hover:decoration-grape">Lihat semua pertanyaan</Link>
+          </Reveal>
+          <Mascot expression="thinking" message size="md" float />
+        </div>
+        <Reveal><FaqList items={FAQ.slice(0, 5)} /></Reveal>
+      </section>
 
       <Cta settings={settings} />
     </>

@@ -3,28 +3,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const tones = {
-  light: "bg-cream text-ink group-hover:bg-lilac",
-  dark: "bg-ink text-cream group-hover:bg-brand",
+  grape: "bg-grape text-white shadow-soft hover:bg-ink",
+  white: "bg-white text-grape shadow-soft hover:bg-lav",
 };
 
-/** Tombol pil dengan lingkaran panah terpisah. */
-export function PillLink({ href, children, tone = "light" }: { href: string; children: ReactNode; tone?: keyof typeof tones }) {
-  const external = href.startsWith("http");
-  const body = (
-    <>
-      <span className={`flex min-h-12 items-center rounded-full px-6 font-semibold transition-colors ${tones[tone]}`}>{children}</span>
-      <span className={`grid size-12 shrink-0 place-items-center rounded-full transition ${tones[tone]} group-hover:translate-x-1`}>
-        <ArrowRight className="size-5" aria-hidden />
-      </span>
-    </>
-  );
-  const className = "group inline-flex rounded-full";
-  return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{body}</a>
-  ) : (
-    <Link href={href} className={className}>{body}</Link>
-  );
+export function PillLink({ href, children, tone = "grape" }: { href: string; children: ReactNode; tone?: keyof typeof tones }) {
+  const className = `group inline-flex min-h-13 items-center gap-2.5 rounded-full px-6 font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 ${tones[tone]}`;
+  const body = <>{children}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden /></>;
+  return href.startsWith("http")
+    ? <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{body}</a>
+    : <Link href={href} className={className}>{body}</Link>;
 }
 
 export const outlineButton =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line px-6 font-semibold transition-colors hover:border-lilac hover:bg-card";
+  "inline-flex min-h-13 items-center justify-center gap-2 rounded-full border-2 border-lilac bg-white px-6 font-semibold text-grape transition duration-200 hover:-translate-y-0.5 hover:border-grape active:translate-y-0";

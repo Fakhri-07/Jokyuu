@@ -14,6 +14,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "Bagaimana kalau ada yang salah di hasilnya?", a: "Revisi untuk kesalahan pengerjaan dari kami gratis. Kirim bagian yang perlu diperbaiki lewat WhatsApp." },
   { q: "Bagaimana cara mengirim file tugas?", a: "Setelah mengisi form, kirim file atau foto tugasmu lewat WhatsApp bersama kode pesanan." },
   { q: "Bagaimana cara membayarnya?", a: "Pembayaran dilakukan manual, tidak lewat website. Caranya disepakati dengan admin di WhatsApp." },
-  { q: "Cover makalah gratis atau bayar?", a: "Kalau cover-nya sudah kamu siapkan, gratis. Kalau kami yang membuatkan, ada biaya sesuai daftar harga." },
+  { q: "Berapa biaya penyusunan makalah?", a: "Dihitung per halaman dengan tarif yang sama untuk semua bahan, baik jurnal, materi dosen, maupun referensi lain. Tarif terbarunya ada di daftar harga." },
+  { q: "Cover makalah gratis atau bayar?", a: "Kalau cover-nya sudah kamu siapkan, gratis. Kalau kami yang membuatkan, ada biaya terpisah sesuai daftar harga." },
   { q: "Bisa pesan beberapa layanan sekaligus?", a: "Bisa. Centang semua yang kamu butuhkan di form, nanti estimasinya dijumlahkan." },
 ];

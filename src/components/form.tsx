@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useId, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { toast } from "@/components/toast";
 import type { ActionState } from "@/lib/action-state";
 
 /** Mengirim lewat transition, sehingga isian tidak dikosongkan saat server menolak. */
@@ -24,7 +25,7 @@ export function Field({ label, error, hint, children }: {
     <div>
       <label htmlFor={id} className="mb-1.5 block font-medium">{label}</label>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": about })}
-      {about && <p id={about} className={`mt-1.5 text-sm ${error ? "text-rose" : "text-mist"}`}>{error ?? hint}</p>}
+      {about && <p id={about} className={`mt-1.5 text-sm ${error ? "text-rose" : "text-muted"}`}>{error ?? hint}</p>}
     </div>
   );
 }
@@ -50,16 +51,23 @@ export function Select({ label, error, hint, options, ...props }: InputProps & {
 export function Checkbox({ label, ...props }: { label: ReactNode; name: string } & ComponentProps<"input">) {
   return (
     <label className="flex min-h-11 items-center gap-3">
-      <input type="checkbox" {...props} className="size-5 shrink-0 accent-lilac" />
+      <input type="checkbox" {...props} className="size-5 shrink-0 accent-grape" />
       <span>{label}</span>
     </label>
   );
 }
 
 export const primaryButton =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cream px-6 font-semibold text-ink transition-colors hover:bg-lilac disabled:opacity-60";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-grape px-6 font-semibold text-white transition-colors hover:bg-ink disabled:opacity-60";
 
 type Action = (prev: ActionState, form: FormData) => Promise<ActionState>;
+
+/** Hasil aksi muncul sebagai toast, yang tetap terlihat walau baris yang dihapus sudah hilang. */
+const withToast = (action: Action): Action => async (prev, form) => {
+  const result = await action(prev, form);
+  if (result) toast(result.message, result.ok);
+  return result;
+};
 
 /** Form admin: menampilkan proses, pesan hasil, dan error per kolom. */
 export function ActionForm({ action, submit, pendingLabel = "Menyimpan…", className, children }: {
@@ -69,20 +77,20 @@ export function ActionForm({ action, submit, pendingLabel = "Menyimpan…", clas
   className?: string;
   children: (errors: Record<string, string>) => ReactNode;
 }) {
-  const [state, run, pending] = useActionState(action, null);
+  const [state, run, pending] = useActionState(withToast(action), null);
   return (
     <form onSubmit={submitWith(run)} noValidate className={className}>
       {children(state?.errors ?? {})}
       <div className="flex flex-wrap items-center gap-4">
         <button disabled={pending} className={primaryButton}>{pending ? pendingLabel : submit}</button>
-        <p role="status" className={state?.ok ? "text-lime" : "text-rose"}>{!pending && state?.message}</p>
+        {state && !state.ok && !pending && <p className="text-rose">{state.message}</p>}
       </div>
     </form>
   );
 }
 
 export function DeleteButton({ action, id, label, confirm: question }: { action: Action; id: string; label: string; confirm: string }) {
-  const [state, run, pending] = useActionState(action, null);
+  const [state, run, pending] = useActionState(withToast(action), null);
   const submit = submitWith(run);
   return (
     <form onSubmit={(e) => (window.confirm(question) ? submit(e) : e.preventDefault())}>
