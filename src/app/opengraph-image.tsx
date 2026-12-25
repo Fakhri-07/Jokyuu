@@ -10,8 +10,8 @@ export default async function Image() {
   const s = await getSettings();
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, color: "#fbf4ee", background: "linear-gradient(130deg, #150a22 45%, #5e3a8c)" }}>
-        <div style={{ fontSize: 40, color: "#cdb2f0" }}>{s.business_name}</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, color: "#f6f5f7", background: "linear-gradient(130deg, #000 55%, #3a2a55)" }}>
+        <div style={{ fontSize: 40, color: "#d9c8f5" }}>{s.business_name}</div>
         <div style={{ fontSize: 104, lineHeight: 1, letterSpacing: -4, maxWidth: 1000 }}>{s.slogan}</div>
         <div style={{ fontSize: 34 }}>{`WhatsApp ${displayPhone(s.whatsapp)}`}</div>
       </div>

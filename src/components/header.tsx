@@ -20,7 +20,7 @@ export function Header({ name }: { name: string }) {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-night/90 backdrop-blur-md" onKeyDown={(e) => e.key === "Escape" && close()}>
+    <header className="sticky top-0 z-40 bg-night/85 backdrop-blur-md" onKeyDown={(e) => e.key === "Escape" && close()}>
       <div className="wrap flex h-18 items-center justify-between gap-4">
         <Link href="/" onClick={close} className="font-display text-xl font-bold uppercase tracking-wide">{name}</Link>
         <nav aria-label="Utama" className="hidden gap-7 lg:flex">

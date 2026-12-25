@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SleepyCat } from "@/components/art";
+import { Glass } from "@/components/glass";
 import { Cta, PageIntro } from "@/components/sections";
 import { getSettings } from "@/lib/data";
 
@@ -21,7 +21,7 @@ export default async function Page() {
     <>
       <PageIntro title="Tentang kami">{s.about || `${s.business_name} membantu mahasiswa dan pelajar membereskan urusan tugas.`}</PageIntro>
       <div className="wrap grid items-center gap-10 lg:grid-cols-2">
-        <div className="rounded-3xl bg-card p-6 pb-0 md:p-10 md:pb-4"><SleepyCat className="w-full" /></div>
+        <div className="grid place-items-center rounded-3xl border border-line p-6"><Glass shape="sedang" sizes="(min-width: 1024px) 420px, 80vw" className="w-full max-w-md animate-float" /></div>
         <div>
           <dl>
             {PROMISES.map(([title, text]) => (

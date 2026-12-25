@@ -26,7 +26,7 @@ export default async function Page() {
               <li>File, foto, atau materi pendukung untuk dikirim lewat WhatsApp.</li>
             </ul>
           </section>
-          <section className="rounded-3xl border-2 border-dashed border-brand p-7">
+          <section className="rounded-3xl border border-line p-7">
             <h2 className="text-2xl font-medium">Ketentuan</h2>
             <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-lilac">{TERMS.map((t) => <li key={t}>{t}</li>)}</ul>
           </section>

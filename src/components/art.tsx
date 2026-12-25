@@ -1,4 +1,4 @@
-/** Ilustrasi khas Jokyuu: kucing begadang dan alat tulis dari kaca ungu. Semuanya dekoratif. */
+/** Ilustrasi khas Jokyuu: kucing begadang, dipakai di halaman login dan 404 sampai maskot resmi tersedia. */
 
 export function SleepyCat({ className }: { className?: string }) {
   const ink = "#24113c";
@@ -41,67 +41,6 @@ export function SleepyCat({ className }: { className?: string }) {
       {/* tanda pusing */}
       <path d="M392 120c-16-22 14-44 32-26 20 20-12 48-34 30-26-22 6-62 38-46 30 16 20 60-12 64" stroke="#cdb2f0" strokeWidth="5" />
       <path d="M46 150v32M66 138v32M28 168v26" stroke="#cdb2f0" strokeWidth="6" />
-    </svg>
-  );
-}
-
-function GlassDefs({ id }: { id: string }) {
-  return (
-    <defs>
-      <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="1" y2="1">
-        <stop stopColor="#fff" stopOpacity=".34" />
-        <stop offset=".45" stopColor="#9b74d6" stopOpacity=".2" />
-        <stop offset="1" stopColor="#ffd9c7" stopOpacity=".28" />
-      </linearGradient>
-      <linearGradient id={`${id}-edge`} x1="0" y1="0" x2="1" y2="1">
-        <stop stopColor="#fff" />
-        <stop offset=".3" stopColor="#b893f0" />
-        <stop offset=".55" stopColor="#ffb3c1" />
-        <stop offset=".75" stopColor="#ffe3b8" />
-        <stop offset="1" stopColor="#a9c4ff" />
-      </linearGradient>
-    </defs>
-  );
-}
-
-export function GlassPaper({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 240 290" className={className} aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <GlassDefs id="paper" />
-      <path d="M44 14h112l66 66v172c0 14-10 24-24 24H44c-14 0-24-10-24-24V38c0-14 10-24 24-24Z" fill="url(#paper-fill)" stroke="url(#paper-edge)" strokeWidth="5" />
-      <path d="M45 28h105M34 40v208" stroke="#fff" strokeOpacity=".55" strokeWidth="4" />
-      <path d="M156 14v42c0 14 10 24 24 24h42Z" fill="#fff" fillOpacity=".28" stroke="url(#paper-edge)" strokeWidth="5" />
-      <path d="M60 116h118M60 150h118M60 184h118M60 218h66" stroke="#fff" strokeOpacity=".5" strokeWidth="8" />
-    </svg>
-  );
-}
-
-export function GlassPen({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 90 300" className={className} aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <GlassDefs id="pen" />
-      <path d="M17 36c0-14 12-24 28-24s28 10 28 24v178l-28 70-28-70Z" fill="url(#pen-fill)" stroke="url(#pen-edge)" strokeWidth="5" />
-      <path d="M17 62h56M17 214h56M37 264h16" stroke="url(#pen-edge)" strokeWidth="5" />
-      <path d="M31 80v116" stroke="#fff" strokeOpacity=".6" strokeWidth="5" />
-    </svg>
-  );
-}
-
-export function GlassClip({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 130 250" className={className} aria-hidden fill="none" strokeLinecap="round">
-      <GlassDefs id="clip" />
-      <path id="clip-wire" d="M94 74v108c0 40-58 40-58 0V60c0-56 78-56 78 0v128c0 66-98 66-98 0V84" stroke="url(#clip-edge)" strokeWidth="13" opacity=".85" />
-      <path d="M94 74v108c0 40-58 40-58 0V60c0-56 78-56 78 0v128c0 66-98 66-98 0V84" stroke="#23123a" strokeOpacity=".55" strokeWidth="6" />
-    </svg>
-  );
-}
-
-/** Garis bawah coretan spidol, dari poster. */
-export function Scribble({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 300 20" preserveAspectRatio="none" className={className} aria-hidden fill="none">
-      <path d="M4 14C70 5 190 2 296 8" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
     </svg>
   );
 }

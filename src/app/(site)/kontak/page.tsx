@@ -17,9 +17,9 @@ export default async function Page() {
     <>
       <PageIntro title="Kontak">Konsultasi harga dan detail tugas dilakukan langsung lewat WhatsApp.</PageIntro>
       <div className="wrap grid gap-4 lg:grid-cols-12">
-        <section className="rounded-3xl bg-lilac p-7 text-ink md:p-10 lg:col-span-8">
+        <section className="rounded-3xl bg-cream p-7 text-ink md:p-10 lg:col-span-8">
           <h2 className="flex items-center gap-2.5 text-xl font-medium"><WhatsAppIcon className="size-7" /> WhatsApp</h2>
-          <p className="my-8 font-display text-[clamp(2rem,1rem+5vw,4.5rem)] font-semibold leading-none tracking-tight tabular-nums">{displayPhone(s.whatsapp)}</p>
+          <p className="my-8 font-display text-[clamp(2rem,1rem+5vw,4.5rem)] font-normal leading-none tracking-tight tabular-nums">{displayPhone(s.whatsapp)}</p>
           <PillLink tone="dark" href={waLink(s.whatsapp, `Halo ${s.business_name}, saya mau konsultasi tugas.`)}>Mulai chat</PillLink>
         </section>
         <section className="flex flex-col justify-between gap-8 rounded-3xl border border-line bg-card p-7 lg:col-span-4">

@@ -29,8 +29,8 @@ export default async function Page() {
             ))}
           </div>
         )}
-        <section className="mt-12 rounded-3xl border-2 border-dashed border-brand p-6 md:p-8">
-          <h2 className="font-hand text-3xl text-lilac">Ketentuan pemesanan</h2>
+        <section className="mt-12 rounded-3xl border border-line p-6 md:p-8">
+          <h2 className="text-2xl font-medium">Ketentuan pemesanan</h2>
           <ul className="mt-4 grid list-disc gap-x-10 gap-y-2 pl-5 marker:text-lilac md:grid-cols-2">
             {TERMS.map((t) => <li key={t}>{t}</li>)}
           </ul>

@@ -28,7 +28,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
         <span className="grid size-12 place-items-center rounded-full bg-ink text-cream"><Check className="size-6" aria-hidden /></span>
         <h2 className="mt-5 text-3xl font-medium">Pesananmu sudah masuk!</h2>
         <p className="mt-2 text-ink/80">Tinggal satu langkah: kirim kode ini ke WhatsApp kami supaya pesananmu dikonfirmasi.</p>
-        <dl className="my-7 grid gap-5 rounded-2xl border-2 border-dashed border-brand/50 p-5 sm:grid-cols-2">
+        <dl className="my-7 grid gap-5 rounded-2xl border border-ink/30 p-5 sm:grid-cols-2">
           <div><dt className="text-sm text-ink/70">Kode pesanan</dt><dd className="font-display text-2xl font-semibold">{state.code}</dd></div>
           <div><dt className="text-sm text-ink/70">Estimasi biaya</dt><dd className="font-display text-2xl font-semibold">{state.estimate}</dd></div>
         </dl>
@@ -100,7 +100,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
         </fieldset>
 
         {local && (
-          <div className="rounded-2xl bg-lime px-5 py-3 font-medium text-ink">
+          <div className="rounded-2xl bg-lilac px-5 py-3 font-medium text-ink">
             <Checkbox name="pekanbaru" label="Saya berada di Pekanbaru (syarat layanan tulis tangan)" />
           </div>
         )}
@@ -135,7 +135,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
                 </li>
               ))}
             </ul>
-            <p className="mt-4 border-t-2 border-dashed border-brand/40 pt-4 font-display text-3xl font-semibold tabular-nums" aria-live="polite">{estimateLabel(total)}</p>
+            <p className="mt-4 border-t border-ink/20 pt-4 font-display text-3xl font-semibold tabular-nums" aria-live="polite">{estimateLabel(total)}</p>
           </>
         )}
         <p className="mt-3 text-sm text-ink/70">Harga akhir bisa berubah sesuai tingkat kesulitan dan disepakati lewat WhatsApp.</p>
@@ -152,7 +152,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
 
 export function OrdersClosed({ whatsappUrl }: { whatsappUrl: string }) {
   return (
-    <div className="rounded-3xl border border-dashed border-line p-8 md:p-12">
+    <div className="rounded-3xl border border-line p-8 md:p-12">
       <h2 className="text-2xl">Pemesanan lewat website sedang ditutup</h2>
       <p className="mt-2 max-w-[50ch] text-mist">Kamu tetap bisa bertanya lewat WhatsApp.</p>
       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`mt-6 ${outlineButton}`}><WhatsAppIcon /> Chat WhatsApp</a>
