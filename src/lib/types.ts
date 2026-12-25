@@ -1,0 +1,102 @@
+export const CATEGORIES = {
+  "tulis-tangan": "Tulis tangan",
+  dokumen: "Makalah & dokumen",
+  powerpoint: "PowerPoint",
+  rangkuman: "Rangkuman materi",
+  desain: "Desain",
+} as const;
+export type Category = keyof typeof CATEGORIES;
+
+export const PRICE_TYPES = {
+  fixed: "Harga pas",
+  starting: "Mulai dari",
+  range: "Rentang harga",
+  custom: "Menyesuaikan",
+} as const;
+export type PriceType = keyof typeof PRICE_TYPES;
+
+export const STATUSES = {
+  baru: "Baru",
+  dikonfirmasi: "Dikonfirmasi",
+  dikerjakan: "Dikerjakan",
+  revisi: "Revisi",
+  selesai: "Selesai",
+  dibatalkan: "Dibatalkan",
+} as const;
+export type Status = keyof typeof STATUSES;
+
+export const PAYMENT_METHODS = {
+  tunai: "Tunai",
+  transfer: "Transfer",
+  "e-wallet": "E-wallet",
+  lainnya: "Lainnya",
+} as const;
+export type PaymentMethod = keyof typeof PAYMENT_METHODS;
+
+export type Priced = { price_type: PriceType; price_min: number | null; price_max: number | null };
+
+export type Service = Priced & {
+  id: string;
+  slug: string;
+  category: Category;
+  name: string;
+  description: string;
+  note: string;
+  unit: string;
+  per_unit: boolean;
+  pekanbaru_only: boolean;
+  is_active: boolean;
+  sort_order: number;
+};
+
+export type Settings = {
+  business_name: string;
+  slogan: string;
+  whatsapp: string;
+  service_area: string;
+  about: string;
+  announcement: string;
+  orders_open: boolean;
+};
+
+export type Testimonial = {
+  id: string;
+  name: string;
+  role: string;
+  content: string;
+  rating: number;
+  is_published: boolean;
+};
+
+export type OrderItem = Priced & { id: string; service_name: string; unit: string; quantity: number };
+
+export type Payment = {
+  id: string;
+  amount: number;
+  method: PaymentMethod;
+  note: string;
+  paid_at: string;
+};
+
+export type OrderSummary = {
+  id: string;
+  code: string;
+  customer_name: string;
+  deadline: string;
+  status: Status;
+  estimate_min: number;
+  estimate_max: number | null;
+  final_price: number | null;
+  created_at: string;
+};
+
+export type OrderDetail = OrderSummary & {
+  description: string;
+  notes: string;
+  admin_notes: string;
+  pekanbaru_confirmed: boolean;
+  customers: { whatsapp: string };
+  order_items: OrderItem[];
+  payments: Payment[];
+  order_status_history: { id: number; status: Status; created_at: string }[];
+};
