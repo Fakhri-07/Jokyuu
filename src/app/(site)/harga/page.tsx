@@ -13,9 +13,9 @@ export default async function Page() {
   const [settings, services] = await Promise.all([getSettings(), getServices()]);
   return (
     <>
-      <PageIntro title="Daftar harga" expression="sleepy" message>Ramah di kantong mahasiswa. Harga akhir disepakati lewat WhatsApp sebelum dikerjakan.</PageIntro>
+      <PageIntro title="Daftar harga" expression="sleepy" message>Ramah di kantong mahasiswa. Semua harga terbuka, jadi kamu bisa menghitung biayanya sendiri.</PageIntro>
       <div className="wrap">
-        {services.length === 0 ? <EmptyServices settings={settings} /> : <PriceGroups services={services} />}
+        {services.length === 0 ? <EmptyServices settings={settings} /> : <PriceGroups services={services} phone={settings.whatsapp} />}
         <section className="mt-7 rounded-[1.75rem] border-2 border-dashed border-lilac p-6 md:p-8">
           <h2 className="text-2xl">Ketentuan pemesanan</h2>
           <ul className="mt-4 grid list-disc gap-x-10 gap-y-2 pl-5 marker:text-lilac md:grid-cols-2">

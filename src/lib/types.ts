@@ -1,8 +1,8 @@
 export const CATEGORIES = {
-  "tulis-tangan": "Tulis tangan",
-  dokumen: "Makalah & dokumen",
+  "tulis-tangan": "Jasa Tulis Tangan",
+  dokumen: "Makalah dan Dokumen",
   powerpoint: "PowerPoint",
-  rangkuman: "Rangkuman materi",
+  rangkuman: "Rangkuman Materi",
   desain: "Desain",
 } as const;
 export type Category = keyof typeof CATEGORIES;

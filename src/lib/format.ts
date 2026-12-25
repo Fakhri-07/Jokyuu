@@ -9,6 +9,15 @@ export function priceLabel(s: Priced) {
   return s.price_min === 0 ? "Gratis" : rupiah(s.price_min);
 }
 
+/** Harga terendah satu kategori, misalnya "Mulai Rp1.000/halaman". Layanan gratis tidak dihitung. */
+export function startingPrice(items: (Priced & { per_unit: boolean; unit: string })[]) {
+  const priced = items.filter((s) => s.price_min);
+  if (priced.length === 0) return "Menyesuaikan";
+  const lowest = priced.reduce((a, b) => ((b.price_min ?? 0) < (a.price_min ?? 0) ? b : a));
+  const label = priced.length === 1 ? priceLabel(lowest) : `Mulai ${rupiah(lowest.price_min ?? 0)}`;
+  return lowest.per_unit ? `${label}/${lowest.unit}` : label;
+}
+
 export type Estimate = { min: number; max: number | null };
 
 /** Pratinjau di browser. Angka yang disimpan selalu dihitung ulang oleh create_order di database. */

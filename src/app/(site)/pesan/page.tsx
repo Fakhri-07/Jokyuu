@@ -29,7 +29,8 @@ async function Form({ searchParams }: Pick<PageProps<"/pesan">, "searchParams">)
   const [{ layanan }, services, settings] = await Promise.all([searchParams, getServices(), getSettings()]);
   await io();
   if (!settings.orders_open || services.length === 0) return <OrdersClosed whatsappUrl={waLink(settings.whatsapp)} />;
-  return <OrderForm services={services} initialSlug={typeof layanan === "string" ? layanan : undefined} today={todayJakarta()} />;
+  const slug = typeof layanan === "string" ? layanan : undefined;
+  return <OrderForm key={slug} services={services} initialSlug={slug} today={todayJakarta()} />;
 }
 
 function FormSkeleton() {

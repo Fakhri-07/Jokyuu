@@ -13,7 +13,9 @@ import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { estimate, estimateLabel, priceLabel } from "@/lib/format";
 import { CATEGORIES, type Category, type Service } from "@/lib/types";
 
+type Cover = "own" | "made" | "none";
 const PAPER = "penyusunan-makalah";
+const TYPING = "pengetikan-word";
 const OWN_COVER = "cover-dari-pelanggan";
 const MADE_COVER = "pembuatan-cover";
 
@@ -34,13 +36,20 @@ const submit = async (prev: OrderState, form: FormData) => {
 export function OrderForm({ services, initialSlug, today }: { services: Service[]; initialSlug?: string; today: string }) {
   const [state, action, pending] = useActionState(submit, null);
   const [quantities, setQuantities] = useState<Record<string, string>>(() => {
-    const initial = services.find((s) => s.slug === initialSlug);
-    return initial ? { [initial.id]: "1" } : {};
+    // Cover dari pelanggan selalu menempel pada makalah.
+    const slugs = initialSlug === OWN_COVER ? [PAPER, OWN_COVER] : [initialSlug];
+    return Object.fromEntries(services.filter((s) => slugs.includes(s.slug)).map((s) => [s.id, "1"]));
   });
-  const [hasCover, setHasCover] = useState<boolean | null>(initialSlug === OWN_COVER ? true : null);
+  const [cover, setCover] = useState<Cover | null>(initialSlug === OWN_COVER ? "own" : null);
   const [localError, setLocalError] = useState("");
   const alert = useRef<HTMLDivElement>(null);
   const errors = (state && "errors" in state && state.errors) || {};
+
+  // Datang dari tombol "Pesan Sekarang": langsung tunjukkan kategori yang terpilih.
+  useEffect(() => {
+    const category = services.find((s) => s.slug === initialSlug)?.category;
+    if (category) document.getElementById(`pilih-${category}`)?.scrollIntoView({ block: "start" });
+  }, [services, initialSlug]);
 
   useEffect(() => {
     if (state && !state.ok) alert.current?.focus();
@@ -49,12 +58,17 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
   if (state && "code" in state) return <OrderSuccess {...state} />;
 
   const bySlug = (slug: string) => services.find((s) => s.slug === slug);
-  const paper = bySlug(PAPER);
   const ownCover = bySlug(OWN_COVER);
   const madeCover = bySlug(MADE_COVER);
   const chosen = services.filter((s) => s.id in quantities);
-  const paperChosen = Boolean(paper && paper.id in quantities);
-  const askCover = paperChosen && Boolean(ownCover || madeCover);
+  // Makalah dan pengetikan sama-sama bisa memakai cover; pilihannya muncul di bawah yang terakhir.
+  const coverHost = chosen.findLast((s) => s.slug === PAPER || s.slug === TYPING);
+  const askCover = Boolean(coverHost && (ownCover || madeCover));
+  const coverOptions: [Cover, string, string][] = [
+    ...(ownCover ? [["own", "Dari saya", priceLabel(ownCover)] as [Cover, string, string]] : []),
+    ...(madeCover ? [["made", "Dibuat Jokyuu.Tugas", `+${priceLabel(madeCover)}`] as [Cover, string, string]] : []),
+    ["none", "Tanpa cover", ""],
+  ];
   const quantity = (s: Service) => (s.per_unit ? Math.max(0, Number(quantities[s.id]) || 0) : 1);
   const lineTotal = (s: Service) => estimate([{ ...s, quantity: quantity(s) }]);
   const total = estimate(chosen.map((s) => ({ ...s, quantity: quantity(s) })));
@@ -80,20 +94,21 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
     setLocalError("");
     const on = !(s.id in quantities);
     set(s, on);
-    // Pilihan cover menyatu dengan makalah, jadi ikut dikosongkan bersamanya.
-    if (s.slug === PAPER) {
-      setHasCover(null);
+    // Pilihan cover ikut dikosongkan saat dokumennya mulai dipilih atau tidak ada lagi.
+    const others = chosen.some((c) => c.id !== s.id && (c.slug === PAPER || c.slug === TYPING));
+    if ((s.slug === PAPER || s.slug === TYPING) && !others) {
+      setCover(null);
       set(ownCover, false);
       set(madeCover, false);
     }
   };
-  const answerCover = (own: boolean) => {
+  const answerCover = (value: Cover) => {
     setLocalError("");
-    setHasCover(own);
-    set(ownCover, own);
-    set(madeCover, false);
+    setCover(value);
+    set(ownCover, value === "own");
+    set(madeCover, value === "made");
   };
-  const hidden = (s: Service) => s.slug === OWN_COVER || (paperChosen && s.slug === MADE_COVER);
+  const hidden = (s: Service) => s.slug === OWN_COVER || (askCover && s.slug === MADE_COVER);
   const categories = (Object.keys(CATEGORIES) as Category[]).filter((c) => services.some((s) => s.category === c && !hidden(s)));
   const example = GUIDE[chosen[0]?.category ?? "dokumen"].example;
   const submitForm = submitWith(action);
@@ -101,9 +116,9 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
   return (
     <form noValidate className="grid items-start gap-8 lg:grid-cols-12"
       onSubmit={(e) => {
-        if (askCover && hasCover === null) {
+        if (askCover && cover === null) {
           e.preventDefault();
-          setLocalError("Jawab dulu, apakah kamu sudah punya cover.");
+          setLocalError("Pilih dulu covernya.");
           document.getElementById("cover")?.scrollIntoView({ block: "center", behavior: "smooth" });
           return;
         }
@@ -118,7 +133,7 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
             {categories.map((category) => {
               const Icon = GUIDE[category].icon;
               return (
-                <div key={category} className="surface overflow-hidden p-2">
+                <div key={category} id={`pilih-${category}`} className="surface scroll-mt-24 overflow-hidden p-2">
                   <h3 className="flex items-center gap-2.5 px-3 py-2.5 text-lg"><Icon className="size-5 text-grape" aria-hidden />{CATEGORIES[category]}</h3>
                   <ul>
                     {services.filter((s) => s.category === category && !hidden(s)).map((s) => {
@@ -142,23 +157,17 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
                               </label>
                             )}
                           </div>
-                          {s.slug === PAPER && askCover && (
+                          {askCover && s.id === coverHost?.id && (
                             <div id="cover" role="radiogroup" aria-labelledby="cover-label" className="mb-3 ml-8 rounded-2xl bg-white p-4">
-                              <p id="cover-label" className="font-semibold">Sudah punya cover?</p>
+                              <p id="cover-label" className="font-semibold">Covernya dari mana?</p>
                               <div className="mt-1 flex flex-wrap gap-x-7">
-                                {([[true, "Sudah punya, gratis"], [false, "Belum punya"]] as const).map(([own, label]) => (
-                                  <label key={label} className="flex min-h-11 items-center gap-2.5">
-                                    <input type="radio" name="punya-cover" checked={hasCover === own} onChange={() => answerCover(own)} className="size-5 accent-grape" />
-                                    {label}
+                                {coverOptions.map(([value, label, price]) => (
+                                  <label key={value} className="flex min-h-11 items-center gap-2.5">
+                                    <input type="radio" name="punya-cover" checked={cover === value} onChange={() => answerCover(value)} className="size-5 accent-grape" />
+                                    <span>{label} {price && <span className="font-semibold text-grape">({price})</span>}</span>
                                   </label>
                                 ))}
                               </div>
-                              {hasCover === false && madeCover && (
-                                <label className="mt-1 flex min-h-11 items-center gap-3 border-t-2 border-dotted border-line pt-2">
-                                  <input type="checkbox" checked={madeCover.id in quantities} onChange={(e) => set(madeCover, e.target.checked)} className="size-5 shrink-0 accent-grape" />
-                                  <span>Buatkan cover oleh Jokyuu.Tugas <span className="font-semibold text-grape">(+{priceLabel(madeCover)})</span></span>
-                                </label>
-                              )}
                               {localError && <p className="mt-1 font-medium text-rose">{localError}</p>}
                             </div>
                           )}
@@ -221,7 +230,9 @@ export function OrderForm({ services, initialSlug, today }: { services: Service[
               </p>
             </>
           )}
-          <p className="mt-3 text-sm text-muted">Harga akhir bisa berubah sesuai tingkat kesulitan dan disepakati lewat WhatsApp.</p>
+          <p className="mt-3 text-sm text-muted">{total.max === total.min
+              ? "Dihitung dari daftar harga. Deadline mendadak dikenakan biaya tambahan."
+              : "Ini estimasi, bukan harga final. Harga akhirnya disepakati lewat WhatsApp."}</p>
           <div ref={alert} tabIndex={-1} className="outline-none">
             {message && !pending && <p role="alert" className="mt-4 rounded-2xl bg-blush px-4 py-3 font-medium text-rose">{message}</p>}
           </div>

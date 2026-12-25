@@ -5,19 +5,19 @@ import { FaqList } from "@/components/faq-list";
 import { Mascot } from "@/components/mascot";
 import { outlineButton, PillLink } from "@/components/pill";
 import { Reveal } from "@/components/reveal";
-import { Cta, EmptyServices, groupServices, PekanbaruBadge, PriceGroups } from "@/components/sections";
+import { Cta, EmptyServices, groupServices, PekanbaruBadge, PriceGroups, WhatsAppOrder } from "@/components/sections";
 import { Steps } from "@/components/steps";
-import { FAQ } from "@/lib/content";
+import { FAQ, WA_MESSAGES } from "@/lib/content";
 import { getServices, getSettings, getTestimonials } from "@/lib/data";
-import { rupiah } from "@/lib/format";
-import type { Category, Service } from "@/lib/types";
+import { startingPrice } from "@/lib/format";
+import type { Category } from "@/lib/types";
 
 const CARDS: Record<Category, { icon: typeof PenLine; text: string; span: string }> = {
-  "tulis-tangan": { icon: PenLine, text: "Folio biasa atau double folio, ditulis tangan dengan rapi.", span: "lg:col-span-5" },
-  dokumen: { icon: FileText, text: "Makalah dari jurnal, materi dosen, atau bahan lain. Juga pengetikan, formatting, editing, dan cover.", span: "lg:col-span-7" },
-  powerpoint: { icon: Presentation, text: "Dibuat dari materimu, atau slide lama yang dirapikan.", span: "lg:col-span-4" },
-  rangkuman: { icon: NotebookText, text: "Materi dosen yang panjang jadi poin penting.", span: "lg:col-span-4" },
-  desain: { icon: Palette, text: "Poster dan pengumuman sederhana.", span: "lg:col-span-4" },
+  "tulis-tangan": { icon: PenLine, text: "Membantu menulis tugas dengan tulisan tangan yang rapi.", span: "lg:col-span-5" },
+  dokumen: { icon: FileText, text: "Bantuan penyusunan makalah, pengetikan Word, formatting, dan editing dokumen.", span: "lg:col-span-7" },
+  powerpoint: { icon: Presentation, text: "Pembuatan dan perapian presentasi agar lebih menarik dan terstruktur.", span: "lg:col-span-4" },
+  rangkuman: { icon: NotebookText, text: "Membantu merangkum materi perkuliahan agar lebih ringkas dan mudah dipelajari.", span: "lg:col-span-4" },
+  desain: { icon: Palette, text: "Pembuatan poster sederhana dan desain pengumuman.", span: "lg:col-span-4" },
 };
 
 const REASONS = [
@@ -26,11 +26,6 @@ const REASONS = [
   [MessagesSquare, "Konsultasi dulu", "Detail tugas dan harga dibahas sebelum dikerjakan."],
   [Zap, "Praktis", "Pesan dari HP tanpa bikin akun, lanjut lewat WhatsApp."],
 ] as const;
-
-function lowestPrice(items: Service[]) {
-  const prices = items.flatMap((s) => s.price_min || []);
-  return prices.length > 0 ? `Mulai ${rupiah(Math.min(...prices))}` : "Menyesuaikan";
-}
 
 export default async function Home() {
   const [settings, services, testimonials] = await Promise.all([getSettings(), getServices(), getTestimonials()]);
@@ -82,15 +77,18 @@ export default async function Home() {
               return (
                 <li key={category} className={span}>
                   <Reveal delay={(i % 3) * 0.07} className="h-full">
-                    <Link href={`/layanan#${category}`} className="surface group flex h-full min-h-52 flex-col p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
+                    <article className="surface group flex h-full flex-col p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
                       <span className="flex items-start justify-between gap-3">
                         <span className="grid size-13 place-items-center rounded-2xl bg-lav text-grape transition duration-300 group-hover:-rotate-6 group-hover:bg-grape group-hover:text-white"><Icon className="size-6" aria-hidden /></span>
                         {items.some((s) => s.pekanbaru_only) && <PekanbaruBadge />}
                       </span>
-                      <h3 className="mt-4 text-2xl">{label}</h3>
+                      <h3 className="mt-4 text-2xl"><Link href={`/layanan#${category}`} className="transition-colors hover:text-grape">{label}</Link></h3>
                       <p className="mt-1 max-w-[44ch] text-muted">{text}</p>
-                      <p className="mt-auto pt-4 font-display text-lg font-extrabold text-grape">{lowestPrice(items)}</p>
-                    </Link>
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-6">
+                        <p className="font-display text-lg font-extrabold text-grape">{startingPrice(items)}</p>
+                        <WhatsAppOrder phone={settings.whatsapp} message={WA_MESSAGES[category]} about={label} />
+                      </div>
+                    </article>
                   </Reveal>
                 </li>
               );
@@ -127,11 +125,11 @@ export default async function Home() {
             <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5">
               <div>
                 <h2 className="title">Daftar harga</h2>
-                <p className="mt-3 max-w-[48ch] text-lg text-muted">Harga dapat berubah sesuai tingkat kesulitan dan selalu dikonsultasikan dulu.</p>
+                <p className="mt-3 max-w-[48ch] text-lg text-muted">Tekan tombol di kategori yang kamu butuhkan untuk langsung chat dengan kami.</p>
               </div>
-              <PillLink href="/pesan">Hitung estimasi</PillLink>
+              <Link href="/harga" className={outlineButton}>Lihat ketentuan</Link>
             </Reveal>
-            <Reveal><PriceGroups services={services} /></Reveal>
+            <Reveal><PriceGroups services={services} phone={settings.whatsapp} /></Reveal>
           </div>
         </section>
       )}

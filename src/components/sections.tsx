@@ -6,6 +6,7 @@ import { Mascot, type Expression } from "@/components/mascot";
 import { outlineButton, PillLink } from "@/components/pill";
 import { Reveal } from "@/components/reveal";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
+import { WA_MESSAGES } from "@/lib/content";
 import { priceLabel, waLink } from "@/lib/format";
 import { CATEGORIES, type Category, type Service, type Settings } from "@/lib/types";
 
@@ -37,6 +38,16 @@ export function groupServices(services: Service[]) {
     .filter((g) => g.items.length > 0);
 }
 
+/** Membuka chat WhatsApp dengan pesan yang sudah terisi. */
+export function WhatsAppOrder({ phone, message, about, className = "" }: { phone: string; message: string; about: string; className?: string }) {
+  return (
+    <a href={waLink(phone, message)} target="_blank" rel="noopener noreferrer" aria-label={`Pesan via WhatsApp: ${about}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-grape px-5 font-semibold text-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-ink active:translate-y-0 ${className}`}>
+      <WhatsAppIcon /> Pesan via WhatsApp
+    </a>
+  );
+}
+
 export function PriceRow({ service: s }: { service: Service }) {
   return (
     <li className="border-t-2 border-dotted border-line py-3 first:border-0">
@@ -51,7 +62,7 @@ export function PriceRow({ service: s }: { service: Service }) {
   );
 }
 
-export function PriceGroups({ services }: { services: Service[] }) {
+export function PriceGroups({ services, phone }: { services: Service[]; phone: string }) {
   return (
     <div className="gap-5 lg:columns-2">
       {groupServices(services).map(({ category, label, items }) => (
@@ -61,6 +72,7 @@ export function PriceGroups({ services }: { services: Service[] }) {
             {items.some((s) => s.pekanbaru_only) && <PekanbaruBadge />}
           </div>
           <ul>{items.map((s) => <PriceRow key={s.id} service={s} />)}</ul>
+          <WhatsAppOrder phone={phone} message={WA_MESSAGES[category]} about={label} className="mt-4 w-full" />
         </section>
       ))}
     </div>

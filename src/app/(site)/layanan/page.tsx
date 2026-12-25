@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { PillLink } from "@/components/pill";
-import { Cta, EmptyServices, groupServices, PageIntro, PekanbaruBadge } from "@/components/sections";
+import { Cta, EmptyServices, groupServices, PageIntro, PekanbaruBadge, WhatsAppOrder } from "@/components/sections";
 import { getServices, getSettings } from "@/lib/data";
 import { priceLabel } from "@/lib/format";
 
@@ -33,7 +32,7 @@ export default async function Page() {
                   <p className="mt-auto pt-5 font-display text-xl font-extrabold text-grape">
                     {priceLabel(s)}{s.per_unit && <span className="font-sans text-sm font-normal text-muted"> /{s.unit}</span>}
                   </p>
-                  <div className="mt-4"><PillLink href={`/pesan?layanan=${s.slug}`}>Pesan ini</PillLink></div>
+                  <WhatsAppOrder phone={settings.whatsapp} message={`Halo ${settings.business_name}! Saya ingin memesan ${s.name}. Boleh minta informasi lebih lanjut?`} about={s.name} className="mt-4 self-start" />
                 </li>
               ))}
             </ul>
